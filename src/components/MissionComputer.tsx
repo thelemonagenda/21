@@ -4,7 +4,6 @@ import { generateMissionsForPlanet } from '../data/galaxyData';
 import { formatGameDate } from '../utils/dateUtils';
 import { sound } from '../audio/soundFx';
 import { Briefcase, CheckCircle2, Clock, MapPin, AlertTriangle, ShieldCheck, ArrowRight, DollarSign } from 'lucide-react';
-import { SectionEditButton } from './SectionEditButton';
 
 interface MissionComputerProps {
   planet: StellarObject;
@@ -53,7 +52,6 @@ export const MissionComputer: React.FC<MissionComputerProps> = ({
               <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
                 INTERSTELLAR LOGISTICS JOB BOARD
               </span>
-              <SectionEditButton label="Edit Header" />
             </div>
             <span className="text-lg sm:text-xl font-display font-black text-slate-100">
               {planet.name} Freight Dispatch &amp; Courier Terminal
@@ -138,7 +136,6 @@ export const MissionComputer: React.FC<MissionComputerProps> = ({
                 <span className="text-xs font-mono uppercase text-slate-400 font-bold tracking-wider">
                   Postings ({availableMissions.length} Contracts Open)
                 </span>
-                <SectionEditButton label="Edit Postings" />
               </div>
               <div className="grid grid-cols-1 gap-4">
               {availableMissions.map((mission) => {
@@ -196,7 +193,7 @@ export const MissionComputer: React.FC<MissionComputerProps> = ({
                       <div className="flex items-center gap-2.5">
                         <button
                           onClick={() => {
-                            sound.playClick(600);
+                            sound.playPortClick();
                             onPlotRouteToSystem(mission.targetSystemId);
                           }}
                           className="ev-btn px-3 py-1.5 text-xs text-slate-300 hover:text-white"
@@ -232,6 +229,7 @@ export const MissionComputer: React.FC<MissionComputerProps> = ({
                   </div>
                 );
               })}
+              </div>
             </div>
           )}
         </div>
@@ -279,7 +277,7 @@ export const MissionComputer: React.FC<MissionComputerProps> = ({
                       </span>
                       <button
                         onClick={() => {
-                          sound.playClick(600);
+                          sound.playPortClick();
                           onPlotRouteToSystem(m.targetSystemId);
                         }}
                         className="text-cyan-400 hover:text-cyan-300 font-bold flex items-center gap-1.5 cursor-pointer"

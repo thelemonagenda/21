@@ -67,7 +67,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 15,
     "requiredTechLevel": 1,
     "role": "Light Runabout",
-    "image": "/assets/original/ships/shuttlecraft.gif"
+    "image": "/assets/upscaled/ships/shuttlecraft.png"
   },
   {
     "id": "light_freighter",
@@ -88,14 +88,14 @@ export const SHIPS: Ship[] = [
     "maxMass": 50,
     "requiredTechLevel": 1,
     "role": "Merchant Trader",
-    "image": "/assets/original/ships/light-freighter.gif"
+    "image": "/assets/upscaled/ships/light-freighter.png"
   },
   {
     "id": "bulk_freighter",
     "name": "Bulk Freighter",
     "modelClass": "AS1300 Bulk Cargo Hauler",
     "manufacturer": "Allied Shipyards",
-    "cost": 120000,
+    "cost": 560000,
     "description": "The Allied Shipyards AS1300 is the best - indeed, the only - bulk freighter available. Their high cost and weak defenses preclude their use in the frontier systems, but further in, these huge ships carry the majority of commerce between the Core Worlds.",
     "baseArmor": 250,
     "baseShields": 100,
@@ -109,7 +109,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 150,
     "requiredTechLevel": 4,
     "role": "Heavy Cargo Hauler",
-    "image": "/assets/original/ships/bulk-freighter.gif"
+    "image": "/assets/upscaled/ships/bulk-freighter.png"
   },
   {
     "id": "courier",
@@ -130,7 +130,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 30,
     "requiredTechLevel": 1,
     "role": "High-Speed Courier",
-    "image": "/assets/original/ships/courier.gif"
+    "image": "/assets/upscaled/ships/courier.png"
   },
   {
     "id": "argosy",
@@ -151,7 +151,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 60,
     "requiredTechLevel": 3,
     "role": "Heavy Armed Merchant",
-    "image": "/assets/original/ships/argosy.gif"
+    "image": "/assets/upscaled/ships/argosy.png"
   },
   {
     "id": "confed_frigate",
@@ -172,7 +172,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 60,
     "requiredTechLevel": 4,
     "role": "Confed Naval Escort",
-    "image": "/assets/original/ships/confed-frigate.gif"
+    "image": "/assets/upscaled/ships/confed-frigate.png"
   },
   {
     "id": "confed_cruiser",
@@ -193,7 +193,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 100,
     "requiredTechLevel": 4,
     "role": "Confed Capital Warship",
-    "image": "/assets/original/ships/confed-heavy-cruiser.gif"
+    "image": "/assets/upscaled/ships/confed-heavy-cruiser.png"
   },
   {
     "id": "confed_patrol",
@@ -214,7 +214,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 5,
     "requiredTechLevel": 4,
     "role": "Military Patrol Interceptor",
-    "image": "/assets/original/ships/confed-patrol-ship.gif"
+    "image": "/assets/upscaled/ships/confed-patrol-ship.png"
   },
   {
     "id": "rapier",
@@ -235,7 +235,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 20,
     "requiredTechLevel": 3,
     "role": "Superiority Strike Craft",
-    "image": "/assets/original/ships/rapier.gif"
+    "image": "/assets/upscaled/ships/rapier.png"
   },
   {
     "id": "lightning",
@@ -256,7 +256,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 15,
     "requiredTechLevel": 3,
     "role": "Strike Fighter-Bomber",
-    "image": "/assets/original/ships/lightning.gif"
+    "image": "/assets/upscaled/ships/lightning.png"
   },
   {
     "id": "defender",
@@ -277,14 +277,14 @@ export const SHIPS: Ship[] = [
     "maxMass": 5,
     "requiredTechLevel": 2,
     "role": "System Patrol Interceptor",
-    "image": "/assets/original/ships/defender.gif"
+    "image": "/assets/upscaled/ships/defender.png"
   },
   {
     "id": "executive_transport",
     "name": "Executive Transport",
     "modelClass": "Mk. VIII Executive Shuttle",
     "manufacturer": "Krydanti Systems",
-    "cost": 90000,
+    "cost": 175000,
     "description": "Forward-thinking executives of the galaxy\u2019s top corporations use the Krydanti Systems Mk. VI executive transport for their business needs. It enables its wealthy passengers to travel quickly in style and comfort, though admittedly without any defensive armament.",
     "baseArmor": 50,
     "baseShields": 100,
@@ -298,14 +298,14 @@ export const SHIPS: Ship[] = [
     "maxMass": 10,
     "requiredTechLevel": 1,
     "role": "VIP Transport",
-    "image": "/assets/original/ships/executive-transport.gif"
+    "image": "/assets/upscaled/ships/executive-transport.png"
   },
   {
     "id": "luxury_liner",
     "name": "Luxury Liner",
     "modelClass": "Starlight Grand Cruise Vessel",
     "manufacturer": "Centauri Spacelines",
-    "cost": 1000000,
+    "cost": 2500000,
     "description": "Centauri Spacelines operates its custom-built luxury liners between all of the Core Worlds. For the price of a ticket, which is literally astronomical, you get six days and nights of blissful relaxation aboard what has been called \u201cthe most decadent thing ever to leave drydock.\u201d A gourmet chef and an eager crew are always at your disposal, and, if you\u2019re a member of the aristocracy, so are the pretty young flight attendants who see to the wealthy\u2019s \u201cspecial\u201d desires.",
     "baseArmor": 200,
     "baseShields": 300,
@@ -319,7 +319,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 30,
     "requiredTechLevel": 4,
     "role": "Passenger Starliner",
-    "image": "/assets/original/ships/luxury-liner.gif"
+    "image": "/assets/upscaled/ships/luxury-liner.png"
   },
   {
     "id": "rebel_destroyer",
@@ -340,7 +340,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 80,
     "requiredTechLevel": 4,
     "role": "Rebel Fleet Escort",
-    "image": "/assets/original/ships/rebel-destroyer.gif"
+    "image": "/assets/upscaled/ships/rebel-destroyer.png"
   },
   {
     "id": "rebel_cruiser",
@@ -361,7 +361,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 120,
     "requiredTechLevel": 4,
     "role": "Rebel Capital Warship",
-    "image": "/assets/original/ships/rebel-cruiser.gif"
+    "image": "/assets/upscaled/ships/rebel-cruiser.png"
   },
   {
     "id": "kestrel",
@@ -382,7 +382,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 120,
     "requiredTechLevel": 5,
     "role": "High-Performance Gunship",
-    "image": "/assets/original/ships/kestrel.gif"
+    "image": "/assets/upscaled/ships/kestrel.png"
   },
   {
     "id": "manta",
@@ -403,7 +403,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 5,
     "requiredTechLevel": 4,
     "role": "Light Strike Craft",
-    "image": "/assets/original/ships/rebel-manta.gif"
+    "image": "/assets/upscaled/ships/rebel-manta.png"
   },
   {
     "id": "scoutship",
@@ -424,7 +424,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 35,
     "requiredTechLevel": 1,
     "role": "Deep-Space Scout & Courier",
-    "image": "/assets/original/ships/scoutship.gif"
+    "image": "/assets/upscaled/ships/scoutship.png"
   },
   {
     "id": "corvette",
@@ -445,14 +445,14 @@ export const SHIPS: Ship[] = [
     "maxMass": 50,
     "requiredTechLevel": 4,
     "role": "Fast Attack Warship",
-    "image": "/assets/original/ships/corvette.gif"
+    "image": "/assets/upscaled/ships/corvette.png"
   },
   {
     "id": "confed_gunboat",
     "name": "Confed Gunboat",
     "modelClass": "G-564 Missile Gunboat",
     "manufacturer": "Terran Naval Yards",
-    "cost": 900000,
+    "cost": 1800000,
     "description": "The Terran Naval Yards G-564 missile gunboat is essentially a stretched model of its cousin, the P-361 patrol fighter. As an outgrowth of the earlier P-361 design program, the gunboat\u2019s designers were able to keep high the parts commonality between the two ships; for example, the gunboat\u2019 unique tri-mounted wings are identical to the assemblies used by the patrol ship. The forwarded-mounted strakes along the fuselage sides hold missile racks and rocket launchers.",
     "baseArmor": 50,
     "baseShields": 200,
@@ -466,7 +466,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 5,
     "requiredTechLevel": 4,
     "role": "Missile Support Gunboat",
-    "image": "/assets/original/ships/confed-gunboat.gif"
+    "image": "/assets/upscaled/ships/confed-gunboat.png"
   },
   {
     "id": "hawk",
@@ -487,7 +487,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 10,
     "requiredTechLevel": 4,
     "role": "Light Interceptor",
-    "image": "/assets/original/ships/hawk.gif"
+    "image": "/assets/upscaled/ships/hawk.png"
   },
   {
     "id": "alien_fighter",
@@ -508,7 +508,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 10,
     "requiredTechLevel": 4,
     "role": "Alien Starfighter",
-    "image": "/assets/original/ships/alien-fighter.gif"
+    "image": "/assets/upscaled/ships/alien-fighter.png"
   },
   {
     "id": "alien_cruiser",
@@ -529,7 +529,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 60,
     "requiredTechLevel": 4,
     "role": "Alien Capital Vessel",
-    "image": "/assets/original/ships/alien-battle-cruiser.gif"
+    "image": "/assets/upscaled/ships/alien-battle-cruiser.png"
   },
   {
     "id": "clipper",
@@ -550,49 +550,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 25,
     "requiredTechLevel": 3,
     "role": "Fast Light Hauler",
-    "image": "/assets/original/ships/clipper.gif"
-  },
-  {
-    "id": "kestrel_prototype",
-    "name": "Kestrel",
-    "modelClass": "Kestrel Heavy Gunship (Prototype)",
-    "manufacturer": "Atinoda Starworks",
-    "cost": 7500000,
-    "description": "The Atinoda Kestrel is the most powerful ship available to civilians. In addition to its already formidable complement of weaponry, this sleek, black vessel carries a pair of Lightning fighter-bombers; this combination is the reason the Kestrel is classified as an escort frigate. Kestrels are manufactured here from subassemblies captured from a disabled freighter, and are discounted twenty percent off the regular price. Unfortunately, they aren\u2019t quite up to the Atinoda specs...",
-    "baseArmor": 500,
-    "baseShields": 1050,
-    "speed": 10,
-    "turnRate": 5,
-    "cargoCapacity": 80,
-    "fuelCapacity": 5,
-    "gunSlots": 6,
-    "turretSlots": 3,
-    "engineSlots": 1,
-    "maxMass": 120,
-    "requiredTechLevel": 4,
-    "role": "Command Gunship",
-    "image": "/assets/original/ships/kestrel.gif"
-  },
-  {
-    "id": "escort_carrier",
-    "name": "Escort Carrier",
-    "modelClass": "Escort Carrier Support Ship",
-    "manufacturer": "Terran Fleet Systems",
-    "cost": 5000000,
-    "description": "A sturdy spacecraft of the Escort Carrier class.",
-    "baseArmor": 500,
-    "baseShields": 850,
-    "speed": 5,
-    "turnRate": 2,
-    "cargoCapacity": 20,
-    "fuelCapacity": 10,
-    "gunSlots": 0,
-    "turretSlots": 2,
-    "engineSlots": 1,
-    "maxMass": 10,
-    "requiredTechLevel": 4,
-    "role": "Escort Carrier",
-    "image": "/assets/original/ships/light-freighter.gif"
+    "image": "/assets/upscaled/ships/clipper.png"
   },
   {
     "id": "escape_pod",
@@ -613,7 +571,7 @@ export const SHIPS: Ship[] = [
     "maxMass": 0,
     "requiredTechLevel": 4,
     "role": "Escape Craft",
-    "image": "/assets/original/ships/shuttlecraft.gif"
+    "image": "/assets/upscaled/ships/shuttlecraft.png"
   }
 ];
 
@@ -627,7 +585,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 1,
     "description": "The Centauri Munitions laser cannon has been the standard defensive weapon for freighters and patrol craft for the last fifty years.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/laserca1.jpg",
+    "image": "/assets/upscaled/outfits/laserca1.png",
     "statMod": {
       "damage": 18
     }
@@ -641,7 +599,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 4,
     "description": "The neutron blaster is the most powerful energy weapon available on the open market. Its short range is offset by its very high damage rating. ",
     "slotType": "gun",
-    "image": "/assets/original/outfits/neutronbl1.jpg",
+    "image": "/assets/upscaled/outfits/neutronbl1.png",
     "statMod": {
       "damage": 45
     }
@@ -655,7 +613,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "Proton bolt cannons use coaxial magnetic accelerators to boost charged particles to incredible velocities. As a result, proton bolts have a long range and good accuracy, though they don\u2019t do as much damage as neutron rounds.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/protonca1.jpg",
+    "image": "/assets/upscaled/outfits/protonca1.png",
     "statMod": {
       "damage": 28
     }
@@ -669,7 +627,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "Torpedo launchers are used to load, arm, and fire homing torpedoes.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/torpedola1.jpg",
+    "image": "/assets/upscaled/outfits/torpedola1.png",
     "statMod": {
       "damage": 40
     }
@@ -683,7 +641,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "Homing torpedoes are relatively cheap, long-range weapons. Their guidance systems are primitive, however, and they are much slower than missiles. The electromagnetic fields used to separate the components of the torpedo\u2019s matter/antimatter warhead cause it to glow in flight. This same electromagnetic field, when combined with excessive interference, can sometimes confuse the torpedo\u2019s guidance systems.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/torpedo1.jpg",
+    "image": "/assets/upscaled/outfits/torpedo1.png",
     "statMod": {
       "damage": 40
     }
@@ -697,7 +655,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "Missile racks are used to carry and fire guided missiles.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/missilera1.jpg",
+    "image": "/assets/upscaled/outfits/missilera1.png",
     "statMod": {
       "damage": 40
     }
@@ -711,7 +669,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "Very few things can a shake Consolidated Arms Mk. 83 guided missile once it has acquired its target. However, its targeting sensor array does have a manufacturing flaw that occasionally causes it to become distracted by other objects moving across its flight path.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/missile1.jpg",
+    "image": "/assets/upscaled/outfits/missile1.png",
     "statMod": {
       "damage": 40
     }
@@ -725,7 +683,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "This auxilliary cargo hold attaches to the hull of your ship and increases your cargo capacity by 10 tons.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/cargopod1.jpg",
+    "image": "/assets/upscaled/outfits/cargopod1.png",
     "statMod": {
       "cargo": 20
     }
@@ -739,7 +697,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 4,
     "description": "The turreted version of Centauri Munitions\u2019 laser cannon combines the original\u2019s long range and decent punch with a computer-guided omnidirectional targeting platform, which provides the dual-mounted laser turret with a 360\u00b0 field of fire.",
     "slotType": "turret",
-    "image": "/assets/original/outfits/lasertu1.jpg",
+    "image": "/assets/upscaled/outfits/lasertu1.png",
     "statMod": {
       "damage": 18
     }
@@ -753,7 +711,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "The proton bolt turret, like the standard proton bolt cannon, excels at damaging both shields and armor. This model features triple proton bolt cannons mounted on a computer-guided swivel platform, for accurate tracking at all angles.",
     "slotType": "turret",
-    "image": "/assets/original/outfits/protontu1.jpg",
+    "image": "/assets/upscaled/outfits/protontu1.png",
     "statMod": {
       "damage": 28
     }
@@ -767,7 +725,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 4,
     "description": "The Mastech corporation struck gold with its F-5 Hawk light fighters and their associated launching bay. Previously, shipborne fighters had been the playthings of the rich and the military. Mastech\u2019s idea was to market a low-cost starfighter that the average starship captain could afford to add to his ship. This self-contained launching bay includes all the equipment needed to launch, recover, repair, and rearm a pair of Hawks.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/fighterbay1.jpg",
+    "image": "/assets/upscaled/outfits/fighterbay1.png",
     "statMod": {}
   },
   {
@@ -779,7 +737,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 4,
     "description": "Mastech\u2019s F-5 Hawk light fighter provides an excellent defense for all types of starships. This specialized fighter was designed to operate only from the launch bays of other ships, and the resulting design compromises mean that its manuverability and speed aren\u2019t the greatest, and it is only armed with a set of laser cannons and a pair of missiles. Still, the fact that any large ship can mount the Hawk\u2019s launch bay makes it an attractive aftermarket addition to any space captain\u2019s arsenal.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/fighterbay1.jpg",
+    "image": "/assets/upscaled/outfits/fighterbay1.png",
     "statMod": {}
   },
   {
@@ -791,7 +749,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "By sacrificing fifteen tons of cargo capacity, this modification to your ship\u2019s structure allows you to carry ten tons more of weapons and upgrades.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/massupgrade1.jpg",
+    "image": "/assets/upscaled/outfits/massupgrade1.png",
     "statMod": {
       "cargo": -15
     }
@@ -805,7 +763,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 6,
     "description": "The P-361 patrol fighter, manufactured by the Terran Naval Yards, is the best starfighter ever designed. No other small ship can beat it in a dogfight - at least, such an occurance has never been publically reported\u2026",
     "slotType": "internal",
-    "image": "/assets/original/outfits/fighterbay1.jpg",
+    "image": "/assets/upscaled/outfits/fighterbay1.png",
     "statMod": {}
   },
   {
@@ -817,7 +775,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 6,
     "description": "When Astrotech Space Industries went bankrupt seven years ago, their remaining inventory of Model F-37B Manta light fighters was quietly bought up by an anonymous party. The Manta, heavily used by the Confederation during the early days of the Great War, has fallen out of favor with modern combateers due to its light armament. Recently, though, a Confederate freighter captain reported being attacked by several \u201ctriangular space fighters,\u201d suggesting that the Rebellion may be using these outdated but highly maneuverable ships to further its cause.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/fighterbay1.jpg",
+    "image": "/assets/upscaled/outfits/fighterbay1.png",
     "statMod": {}
   },
   {
@@ -829,7 +787,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "The navalized version of Blazitron\u2019s popular Lightning fighter-bomber has a strengthened main keel and special fittings for landing aboard other starships. Currently, the only ship capable of carrying it is the Atonida Kestrel.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/fighterbay1.jpg",
+    "image": "/assets/upscaled/outfits/fighterbay1.png",
     "statMod": {}
   },
   {
@@ -841,7 +799,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 6,
     "description": "Old technologies never die, they just get new names. The mass driver is the modern-day equivalent of the ancient gatling gun; it uses electromagnets to accelerate small metallic slugs - usually made of depleted uranium - to reasonably high velocities. Because of their composition, mass driver slugs do much more damage to armor than to shields.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/massdr1.jpg",
+    "image": "/assets/upscaled/outfits/massdr1.png",
     "statMod": {}
   },
   {
@@ -853,7 +811,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "Shield capacitors are pure tantalum energy storage modules that can increase the maximum shield capacity of any ship by 15 terawatts.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/shieldca1.jpg",
+    "image": "/assets/upscaled/outfits/shieldca1.png",
     "statMod": {
       "shields": 50
     }
@@ -867,7 +825,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "A shield booster is a dangerous and highly illegal ship upgrade, available only on seedier planets. It routes drive plasma directly from a ship\u2019s engine core to its shield generator, increasing the rate of shield regeneration.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/shieldbo1.jpg",
+    "image": "/assets/upscaled/outfits/shieldbo1.png",
     "statMod": {
       "shields": 120
     }
@@ -881,7 +839,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "DoPunt\u2019s #3019 Armaplast is a hybrid material, combining the lightness of Sup-R-Kevlar or TuffSheath with reasonably good strength.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/armaplastpl1.jpg",
+    "image": "/assets/upscaled/outfits/armaplastpl1.png",
     "statMod": {
       "armor": 50
     }
@@ -895,7 +853,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "Durasteel armor is made of a denser material than Armaplast, resulting in a higher strength rating. Most warships\u2019 hulls are composed of durasteel, and add-on plating kits like this one are popular as well.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/durasteelar1.jpg",
+    "image": "/assets/upscaled/outfits/durasteelar1.png",
     "statMod": {
       "armor": 150
     }
@@ -909,7 +867,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "This newest creation from the labs of Terran MetalWorks is one of the strongest metals known to man. The Confederation Navy has requisitioned all supplies of tritanium for use in its Cruiser Upgrade Program, and tritanium armor plating kits like this are only available on the black market.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/tritaniumar1.jpg",
+    "image": "/assets/upscaled/outfits/tritaniumar1.png",
     "statMod": {
       "armor": 350
     }
@@ -923,7 +881,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "Give a skilled technician a few hours with your engine and a wrench, and he can work miracles. By tweaking the fuel flow to the engine core, this upgrade actually increases your ship\u2019s available acceleration.",
     "slotType": "engine",
-    "image": "/assets/original/outfits/afterburner1.jpg",
+    "image": "/assets/upscaled/outfits/afterburner1.png",
     "statMod": {
       "speed": 1
     }
@@ -937,7 +895,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "Various add-on devices have been manufactured with the intent of increasing a ship\u2019s speed, but none have been as effective as this simple tune-up. A talented mechanic who performs this operation on your ship\u2019s propulsion system can boost your ship\u2019s top speed by 150 AU/h.",
     "slotType": "engine",
-    "image": "/assets/original/outfits/afterburner1.jpg",
+    "image": "/assets/upscaled/outfits/afterburner1.png",
     "statMod": {
       "speed": 1,
       "turn": 1
@@ -952,7 +910,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "Those looking for a little extra maneuverability should look into this upgrade. Gifted shipwrights refit your vessel with improved, platinum-plated ducting between the engine core and the reaction control systems, resulting in increased plasma flow. This modification can increase your ship\u2019s turn rate by 30\u00b0/sec. ",
     "slotType": "engine",
-    "image": "/assets/original/outfits/afterburner1.jpg",
+    "image": "/assets/upscaled/outfits/afterburner1.png",
     "statMod": {
       "turn": 2
     }
@@ -966,7 +924,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "This fuel tank attaches to the hull of your ship and increases your fuel capacity by 100 units, enough for one additional hyperspace jump before refuelling.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/cargopod1.jpg",
+    "image": "/assets/upscaled/outfits/cargopod1.png",
     "statMod": {
       "fuel": 3
     }
@@ -980,7 +938,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 1,
     "description": "No pilot should fly without the trusty and reliable Markin-Bater escape pod. It allows a pilot to eject from his stricken ship and survive for up to a week. Granted, the included rations aren\u2019t all that tasty, but it beats breathing vacuum.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/escapepod1.jpg",
+    "image": "/assets/upscaled/outfits/escapepod1.png",
     "statMod": {}
   },
   {
@@ -992,7 +950,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "This device is able to detect the approximate mass of any ship within range of your ship\u2019s scanners, allowing you to differentiate between large and small ships on your radar display.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/densitysc1.jpg",
+    "image": "/assets/upscaled/outfits/densitysc1.png",
     "statMod": {}
   },
   {
@@ -1004,7 +962,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 4,
     "description": "This piece of equipment inserts into your scanner\u2019s upgrade port and provides realtime interrogation of subspace transponders. This allows your scanner to color-code your radar display, based on your legal standing with other ships and planets.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/iffdec1.jpg",
+    "image": "/assets/upscaled/outfits/iffdec1.png",
     "statMod": {}
   },
   {
@@ -1016,7 +974,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 1,
     "description": "No privateer should be without this handy add-on. By dumping raw fuel directly into your engine\u2019s exhaust stream, the afterburner dramatically increases both your thrust and your top speed for short periods of time. However, it consumes fuel at a prodigious rate.",
     "slotType": "engine",
-    "image": "/assets/original/outfits/afterburner1.jpg",
+    "image": "/assets/upscaled/outfits/afterburner1.png",
     "statMod": {
       "speed": 2
     }
@@ -1030,7 +988,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "This advanced electronic countermeasures device broadcasts subspace interference waves that confuse the seeker heads of incoming missiles, causing them to track less accurately. Be forewarned, though, that torpedoes seem unaffected by such jamming.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/missileja1.jpg",
+    "image": "/assets/upscaled/outfits/missileja1.png",
     "statMod": {
       "damage": 40
     }
@@ -1044,7 +1002,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "Rocket launchers are used to load, arm, and fire unguided heavy rockets.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/rocketla1.jpg",
+    "image": "/assets/upscaled/outfits/rocketla1.png",
     "statMod": {
       "damage": 40
     }
@@ -1058,7 +1016,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "The heavy rocket is a primitive but devastating weapon. After it is launched, its engine propels it along a straight course until its proximity detector senses a nearby ship and detonates its high-explosive warhead. Though simple, the heavy rocket packs quite a wallop.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/rocket1.jpg",
+    "image": "/assets/upscaled/outfits/rocket1.png",
     "statMod": {
       "damage": 40
     }
@@ -1072,7 +1030,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "Bomb racks are used to carry gravitic space bombs.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/bombra1.jpg",
+    "image": "/assets/upscaled/outfits/bombra1.png",
     "statMod": {}
   },
   {
@@ -1084,7 +1042,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "Gravitic space bombs are probably the most difficult-to-deliver type of weapon, but they are also the highest-yield munitions available. They simply drift through space until their sensitive gravitic detectors register the mass shadow of an approaching ship. The titanic energy waves released by an exploding space bomb are enough to knock an asteroid from its orbit. ",
     "slotType": "internal",
-    "image": "/assets/original/outfits/bomb1.jpg",
+    "image": "/assets/upscaled/outfits/bomb1.png",
     "statMod": {}
   },
   {
@@ -1096,7 +1054,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 3,
     "description": "This externally-mounted weapons pod holds Javelin rockets and fires them through the exit ports mounted on its front surface. ",
     "slotType": "gun",
-    "image": "/assets/original/outfits/javelinpod1.jpg",
+    "image": "/assets/upscaled/outfits/javelinpod1.png",
     "statMod": {}
   },
   {
@@ -1108,7 +1066,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "Fulcrum Munitions\u2019 Javelin hypervelocity rocket is the high-tech equivalent of the bow and arrow. These tiny but incredibly fast powered projectiles inflict great damage to small targets, due to the hardened alloys used in the construction of their reinforced, armor-piercing nose cones. Javelins work best when fired by fighters and patrol craft, as  their high speed and lack of guidance necessitate an agile firing platform.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/javelin1.jpg",
+    "image": "/assets/upscaled/outfits/javelin1.png",
     "statMod": {
       "damage": 40
     }
@@ -1122,7 +1080,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "This map will automatically update your ship\u2019s computer with information about surrounding systems up to two jumps away.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/regionalmap1.jpg",
+    "image": "/assets/upscaled/outfits/regionalmap1.png",
     "statMod": {}
   },
   {
@@ -1134,7 +1092,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 7,
     "description": "Particle Beam",
     "slotType": "gun",
-    "image": "/assets/original/outfits/particlebe1.jpg",
+    "image": "/assets/upscaled/outfits/particlebe1.png",
     "statMod": {
       "damage": 60
     }
@@ -1148,7 +1106,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 7,
     "description": "Cloaking Device",
     "slotType": "internal",
-    "image": "/assets/original/outfits/cloakingde1.jpg",
+    "image": "/assets/upscaled/outfits/cloakingde1.png",
     "statMod": {}
   },
   {
@@ -1160,7 +1118,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "The Meizner ramscoop uses high-energy magnetoscopic fields to extract charged hydrogen ions from the solar wind. It can slowly regenerate your fuel supply while in flight.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/meiznerrs1.jpg",
+    "image": "/assets/upscaled/outfits/meiznerrs1.png",
     "statMod": {
       "solarScoop": true
     }
@@ -1174,7 +1132,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 1,
     "description": "This handy device automatically contacts spaceport computers and arranges for them to refuel your ship, saving you the worry. Of course, it still costs the same to top off your tanks.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/autorf1.jpg",
+    "image": "/assets/upscaled/outfits/autorf1.png",
     "statMod": {}
   },
   {
@@ -1186,7 +1144,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 7,
     "description": "Hardware upgrade: Tractor Beam.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/tractorbe1.jpg",
+    "image": "/assets/upscaled/outfits/tractorbe1.png",
     "statMod": {}
   },
   {
@@ -1198,7 +1156,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 1,
     "description": "Flare launchers are used to drop missile-foiling decoy flares.",
     "slotType": "gun",
-    "image": "/assets/original/outfits/flarela1.jpg",
+    "image": "/assets/upscaled/outfits/flarela1.png",
     "statMod": {}
   },
   {
@@ -1210,7 +1168,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 1,
     "description": "The Hall Munitions Company\u2019s decoy flares are a popular after-market add on among starship captains who prefer to run rather than fight. The shape of the magnisite-impregnated flare is designed to afford the maximum possible radiation of energy in all directions. As a result, they excel at luring away guided missiles.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/flare1.jpg",
+    "image": "/assets/upscaled/outfits/flare1.png",
     "statMod": {}
   },
   {
@@ -1222,7 +1180,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 5,
     "description": "These highly illegal false identification papers will effectively eliminate your criminal record in Confederation systems.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/fakeid.jpg",
+    "image": "/assets/upscaled/outfits/fakeid.png",
     "statMod": {
       "contrabandShielding": 80
     }
@@ -1236,7 +1194,7 @@ export const OUTFITS: OutfitItem[] = [
     "techLevel": 2,
     "description": "This auto-ejection system will save you the worry of manually bailing out of your ship should it be destroyed in combat \u2014 assuming you already have an escape pod installed, that is.",
     "slotType": "internal",
-    "image": "/assets/original/outfits/autoeject.jpg",
+    "image": "/assets/upscaled/outfits/autoeject.png",
     "statMod": {}
   }
 ];

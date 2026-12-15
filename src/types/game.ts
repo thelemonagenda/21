@@ -91,6 +91,8 @@ export interface StellarObject {
     missionComputer: boolean;
     bank: boolean;
   };
+  shipyardTechLevel?: number;
+  shipyardSpecialTechLevels?: number[];
   commodityPriceModifiers: Record<string, number>; // multiplier on base price (e.g. 0.7 to 1.6)
 }
 

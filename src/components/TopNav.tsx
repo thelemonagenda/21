@@ -1,12 +1,12 @@
 import React from 'react';
-import { Volume2, VolumeX, Dices, Compass, Globe, Anchor, ShieldCheck, Menu, Calendar, ChevronLeft, Edit3 } from 'lucide-react';
+import { Volume2, VolumeX, Dices, Compass, Globe, Anchor, ShieldCheck, Menu, Calendar, ChevronLeft, Users } from 'lucide-react';
 import { PlayerState, StarSystem, StellarObject } from '../types/game';
 import { formatGameDate } from '../utils/dateUtils';
 import { sound } from '../audio/soundFx';
 
 interface TopNavProps {
-  currentView: 'galaxy' | 'system' | 'planet' | 'ship';
-  setCurrentView: (view: 'galaxy' | 'system' | 'planet' | 'ship') => void;
+  currentView: 'galaxy' | 'system' | 'planet' | 'ship' | 'crew';
+  setCurrentView: (view: 'galaxy' | 'system' | 'planet' | 'ship' | 'crew') => void;
   player: PlayerState;
   currentSystem: StarSystem;
   landedObject: StellarObject | null;
@@ -15,8 +15,6 @@ interface TopNavProps {
   onOpenTabletopTools: () => void;
   onOpenMainMenu: () => void;
   onNavigateBack: () => void;
-  isGlobalEditMode: boolean;
-  onToggleGlobalEditMode: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
@@ -30,9 +28,9 @@ export const TopNav: React.FC<TopNavProps> = ({
   onOpenTabletopTools,
   onOpenMainMenu,
   onNavigateBack,
-  isGlobalEditMode,
-  onToggleGlobalEditMode,
 }) => {
+  const isDocked = player.landedObjectId !== null;
+
   return (
     <>
       {/* Top Console Command Bar: Location breadcrumb moved to art overlay; navigation locked in bottom dock */}
@@ -55,11 +53,15 @@ export const TopNav: React.FC<TopNavProps> = ({
 
           {/* Wordmark Logo */}
           <button
+            disabled={isDocked}
             onClick={() => {
               sound.playMenu();
               setCurrentView('galaxy');
             }}
-            className="text-left group cursor-pointer focus:outline-none flex items-center gap-1.5 shrink min-w-0"
+            className={`text-left group focus:outline-none flex items-center gap-1.5 shrink min-w-0 ${
+              isDocked ? 'opacity-40 cursor-not-allowed grayscale' : 'cursor-pointer'
+            }`}
+            title={isDocked ? 'Undock to access the galaxy map' : 'Open Galaxy Map'}
           >
             <span className="font-display font-black text-xs sm:text-sm md:text-base tracking-wider text-cyan-400 group-hover:text-cyan-300 transition-colors uppercase whitespace-nowrap truncate">
               <span className="sm:hidden">COSMOS</span>
@@ -132,34 +134,24 @@ export const TopNav: React.FC<TopNavProps> = ({
             <span className="hidden sm:inline font-display text-xs">Tools</span>
           </button>
 
-          {/* Master Inline Edit Mode Button */}
-          <button
-            onClick={() => {
-              sound.playSelect();
-              onToggleGlobalEditMode();
-            }}
-            className={`px-2.5 py-1 sm:py-1.5 text-xs flex items-center gap-1.5 shrink-0 cursor-pointer rounded transition-all font-display ${
-              isGlobalEditMode
-                ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
-                : 'ev-btn-amber text-slate-950 font-bold'
-            }`}
-            title="Toggle inline text editing mode to click and type directly on any text"
-          >
-            <Edit3 className="w-3.5 h-3.5 text-slate-950" />
-            <span className="hidden sm:inline text-xs">{isGlobalEditMode ? 'EDIT: ON' : 'EDIT TEXT'}</span>
-          </button>
         </div>
       </header>
 
       {/* Persistent Bottom Dock Navigation Bar: Always locked to the screen across all versions */}
       <nav className="fixed bottom-0 left-0 right-0 h-13 sm:h-14 ev-panel border-t-2 border-t-slate-700 bg-slate-950/98 px-2 sm:px-6 md:px-12 flex items-center justify-around z-50 select-none shadow-[0_-4px_24px_rgba(0,0,0,0.95)]">
         <button
+          disabled={isDocked}
           onClick={() => {
             sound.playMenu();
             setCurrentView('galaxy');
           }}
-          className={`flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-xs font-display uppercase tracking-wider transition-colors cursor-pointer ${
-            currentView === 'galaxy' ? 'text-cyan-300 font-bold' : 'text-slate-300 hover:text-white'
+          title={isDocked ? 'Undock to access the galaxy map' : 'Open Galaxy Map'}
+          className={`flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-xs font-display uppercase tracking-wider transition-colors ${
+            isDocked
+              ? 'text-slate-600 opacity-40 cursor-not-allowed grayscale'
+              : currentView === 'galaxy'
+              ? 'text-cyan-300 font-bold cursor-pointer'
+              : 'text-slate-300 hover:text-white cursor-pointer'
           }`}
         >
           <Compass className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${currentView === 'galaxy' ? 'text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.9)]' : ''}`} />
@@ -167,12 +159,18 @@ export const TopNav: React.FC<TopNavProps> = ({
         </button>
 
         <button
+          disabled={isDocked}
           onClick={() => {
             sound.playMenu();
             setCurrentView('system');
           }}
-          className={`flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-xs font-display uppercase tracking-wider transition-colors cursor-pointer ${
-            currentView === 'system' ? 'text-cyan-300 font-bold' : 'text-slate-300 hover:text-white'
+          title={isDocked ? 'Undock to access the system view' : 'Open System View'}
+          className={`flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-xs font-display uppercase tracking-wider transition-colors ${
+            isDocked
+              ? 'text-slate-600 opacity-40 cursor-not-allowed grayscale'
+              : currentView === 'system'
+              ? 'text-cyan-300 font-bold cursor-pointer'
+              : 'text-slate-300 hover:text-white cursor-pointer'
           }`}
         >
           <Globe className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${currentView === 'system' ? 'text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.9)]' : ''}`} />
@@ -207,6 +205,19 @@ export const TopNav: React.FC<TopNavProps> = ({
         >
           <ShieldCheck className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${currentView === 'ship' ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.9)]' : ''}`} />
           <span>Ship</span>
+        </button>
+
+        <button
+          onClick={() => {
+            sound.playMenu();
+            setCurrentView('crew');
+          }}
+          className={`flex-1 py-1.5 flex flex-col items-center justify-center gap-0.5 text-[10px] sm:text-xs font-display uppercase tracking-wider transition-colors cursor-pointer ${
+            currentView === 'crew' ? 'text-violet-300 font-bold' : 'text-slate-300 hover:text-white'
+          }`}
+        >
+          <Users className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${currentView === 'crew' ? 'text-violet-400 drop-shadow-[0_0_8px_rgba(167,139,250,0.9)]' : ''}`} />
+          <span>Crew</span>
         </button>
 
         <button

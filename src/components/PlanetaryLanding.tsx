@@ -1,23 +1,21 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { StellarObject, StarSystem, PlayerState, Commodity, Ship, OutfitItem, Mission, EscortWingman } from '../types/game';
-import { ASSET_IMAGES, getStellarObjectImage } from '../data/galaxyData';
+import { ASSET_IMAGES, getStellarObjectImage, OUTFITS } from '../data/galaxyData';
 import { formatGameDate } from '../utils/dateUtils';
 import { sound } from '../audio/soundFx';
 import { SpaceportBar } from './SpaceportBar';
 import { CommodityExchange } from './CommodityExchange';
-import { Shipyard } from './Shipyard';
-import { Outfitter } from './Outfitter';
+import { getAvailableShips, Shipyard, ShipyardCatalog } from './Shipyard';
+import { Outfitter, OutfitterCatalog } from './Outfitter';
 import { MissionComputer } from './MissionComputer';
 import { BankTerminal } from './BankTerminal';
 import { ShareDossierModal } from './ShareDossierModal';
-import { SectionEditButton } from './SectionEditButton';
 import { 
   ShieldCheck, 
   Fuel, 
   Dices, 
   Sparkles, 
   FileText,
-  ExternalLink
 } from 'lucide-react';
 
 interface PlanetaryLandingProps {
@@ -27,6 +25,7 @@ interface PlanetaryLandingProps {
   onDepart: () => void;
   onBuyCommodity: (commodity: Commodity, amount: number, pricePerTon: number) => void;
   onSellCommodity: (commodity: Commodity, amount: number, pricePerTon: number) => void;
+  onJettisonCargo: (commodity: Commodity, amount: number) => void;
   onPurchaseShip: (newShip: Ship, netCost: number) => void;
   onBuyOutfit: (outfit: OutfitItem) => void;
   onSellOutfit: (outfitIndex: number) => void;
@@ -50,6 +49,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
   onDepart,
   onBuyCommodity,
   onSellCommodity,
+  onJettisonCargo,
   onPurchaseShip,
   onBuyOutfit,
   onSellOutfit,
@@ -68,7 +68,56 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
   const [subView, setSubView] = useState<
     'overview' | 'bar' | 'commodities' | 'shipyard' | 'outfitter' | 'missions' | 'bank'
   >('overview');
+  const [selectedShipId, setSelectedShipId] = useState(player.currentShip.id);
+  const [selectedOutfitId, setSelectedOutfitId] = useState(OUTFITS[0].id);
+  const [outfitterSpecificationOffset, setOutfitterSpecificationOffset] = useState(0);
+  const leftColumnRef = useRef<HTMLElement>(null);
+  const rightColumnRef = useRef<HTMLElement>(null);
+  const outfitterCatalogRef = useRef<HTMLDivElement>(null);
+  const outfitterSpecificationRef = useRef<HTMLDivElement>(null);
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(false);
+  const availableShips = getAvailableShips(system, planet);
+  const activeShipId = availableShips.some((ship) => ship.id === selectedShipId)
+    ? selectedShipId
+    : availableShips[0]?.id || '';
+
+  useLayoutEffect(() => {
+    if (subView !== 'outfitter') return;
+
+    const alignSpecification = () => {
+      const catalog = outfitterCatalogRef.current;
+      const specification = outfitterSpecificationRef.current;
+      if (!catalog || !specification) return;
+
+      if (window.innerWidth < 1024) {
+        setOutfitterSpecificationOffset(0);
+        return;
+      }
+
+      const offset = Math.max(
+        0,
+        Math.round(
+          outfitterSpecificationOffset
+          + catalog.getBoundingClientRect().top
+          - specification.getBoundingClientRect().top
+        )
+      );
+      setOutfitterSpecificationOffset((currentOffset) =>
+        currentOffset === offset ? currentOffset : offset
+      );
+    };
+
+    alignSpecification();
+    const resizeObserver = new ResizeObserver(alignSpecification);
+    if (leftColumnRef.current) resizeObserver.observe(leftColumnRef.current);
+    if (rightColumnRef.current) resizeObserver.observe(rightColumnRef.current);
+    window.addEventListener('resize', alignSpecification);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', alignSpecification);
+    };
+  }, [outfitterSpecificationOffset, subView]);
 
   // Fuel calculation (Fuel available on ALL inhabited worlds)
   const missingFuel = player.currentShip.fuelCapacity - player.currentFuel;
@@ -147,7 +196,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
   };
 
   const handleLogSurveyToNotes = () => {
-    sound.playClick(750);
+    sound.playPortClick();
     const text = `\n### [PLANETARY SURVEY] ${planet.name} (${system.name})\n- Type: ${planet.type.toUpperCase()} | Environment: Desolate Uninhabited\n- Surface Readout: ${planet.description}\n- Survey logged by ${player.pilotName} (${player.shipName}) on ${formatGameDate(player.stardate)}.\n`;
     onAppendNotes(text);
     setSurveyLogged(true);
@@ -175,20 +224,14 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
   ] as const;
 
   return (
-    <div className="w-full h-full bg-[#050810]/95 text-slate-100 flex flex-col overflow-y-auto no-scrollbar select-none p-3 sm:p-4 md:p-5 lg:p-6 relative">
-      {/* Background Starfield Layer */}
-      <div className="cosmic-starfield z-0 opacity-60 pointer-events-none">
-        <div className="stars-layer-1" />
-        <div className="stars-layer-2" />
-      </div>
-
+    <div className="w-full h-full bg-transparent text-slate-100 flex flex-col overflow-y-auto no-scrollbar select-none p-3 sm:p-4 md:p-5 lg:p-6 relative">
       {/* Docked Spaceport Workspace */}
-      <div className="w-full max-w-7xl mx-auto flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6 items-start relative z-10">
+      <div className={`w-full mx-auto max-w-7xl flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6 relative z-10 ${subView === 'outfitter' ? 'items-stretch' : 'items-start'}`}>
         
         {/* ========================================================
             LEFT COLUMN: Prominent Artwork & 2-per-row Buttons Below
             ======================================================== */}
-        <section className="w-full lg:w-[48%] xl:w-[50%] shrink-0 flex flex-col space-y-3">
+        <section ref={leftColumnRef} className="w-full shrink-0 flex flex-col space-y-3 lg:w-[48%] xl:w-[50%]">
           
           {/* Prominent Art Box below Command Bar */}
           <div className="relative w-full rounded-xl overflow-hidden bg-black border-2 border-slate-800 shadow-[0_8px_32px_rgba(0,0,0,0.9)] group">
@@ -211,7 +254,6 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 <span className="font-display font-black text-sm sm:text-base md:text-lg text-white uppercase tracking-wider">
                   {planet.name}
                 </span>
-                <SectionEditButton label="Edit" className="ml-1" />
               </div>
             </div>
           </div>
@@ -220,7 +262,6 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
           <div className="w-full space-y-2">
             <div className="flex items-center justify-between px-1">
               <span className="text-[10px] font-mono text-slate-400 uppercase font-bold tracking-wider">Operational Facilities</span>
-              <SectionEditButton label="Edit Buttons" />
             </div>
             <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
               {facilityButtons.map((item) => {
@@ -285,13 +326,30 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
               </button>
             </div>
           </div>
+          {subView === 'shipyard' && (
+            <ShipyardCatalog
+              ships={availableShips}
+              currentShipId={player.currentShip.id}
+              selectedShipId={activeShipId}
+              onSelectShip={setSelectedShipId}
+            />
+          )}
+          {subView === 'outfitter' && planet.facilities.outfitter && (
+            <div ref={outfitterCatalogRef} className="mt-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+              <OutfitterCatalog
+                system={system}
+                selectedOutfitId={selectedOutfitId}
+                onSelectOutfit={setSelectedOutfitId}
+              />
+            </div>
+          )}
         </section>
 
         {/* ========================================================
             RIGHT COLUMN: Spaceport Info on top right next to image
             & Active Port Facility Screens (Darkened foreground panels)
             ======================================================== */}
-        <section className="flex-1 w-full min-w-0 space-y-4">
+        <section ref={rightColumnRef} className="flex-1 w-full min-w-0 space-y-4">
           
           {/* If on Port Overview: Spaceport Info featured prominently on top right next to the image */}
           {subView === 'overview' && (
@@ -310,14 +368,22 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                   <h1 className="text-xl sm:text-2xl font-display font-black text-white tracking-wide uppercase whitespace-nowrap truncate">
                     Spaceport information:
                   </h1>
-                  <SectionEditButton label="Edit Info" />
+                </div>
+
+                {/* Surface briefing directly follows the spaceport title */}
+                <div className="ev-panel-inset rounded-lg p-3.5 sm:p-4.5 border border-slate-800/80 bg-black/40 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-cyan-400 uppercase font-bold tracking-wider">Surface Briefing</span>
+                  </div>
+                  <p className="text-sm sm:text-base text-slate-100 font-sans leading-relaxed">
+                    {planet.description}
+                  </p>
                 </div>
 
                 {/* 3. Below that: tier, security, and faction boxes evenly spaced in a horizontal layout */}
                 <div className="space-y-1.5 w-full">
                   <div className="flex items-center justify-between px-1">
                     <span className="text-[10px] font-mono text-slate-400 uppercase font-bold tracking-wider">System Specifications</span>
-                    <SectionEditButton label="Edit Specs" />
                   </div>
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full">
                   <div className="ev-panel-inset py-2.5 px-2 sm:px-3 rounded-lg text-center flex flex-col items-center justify-center border border-slate-800">
@@ -339,6 +405,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                     </span>
                   </div>
                 </div>
+                </div>
 
                 {/* 4. Below that: spaceport log and planet dossier button */}
                 <div className="w-full">
@@ -350,21 +417,8 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                     className="w-full py-2.5 sm:py-3 px-4 ev-btn-cyan text-xs sm:text-sm font-display font-bold uppercase tracking-wider rounded-lg flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all border border-cyan-400/50"
                     title="Open Complete Spaceport Log & Planet Dossier"
                   >
-                    <FileText className="w-4 h-4 text-cyan-300" />
                     <span>Spaceport Log &amp; Planet Dossier</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-cyan-300 ml-1" />
                   </button>
-                </div>
-
-                {/* Verbatim Planetary Description Text: Spacious, Wide, and Highly Legible */}
-                <div className="ev-panel-inset rounded-lg p-3.5 sm:p-4.5 border border-slate-800/80 bg-black/40 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-cyan-400 uppercase font-bold tracking-wider">Surface Briefing</span>
-                    <SectionEditButton label="Edit Lore" />
-                  </div>
-                  <p className="text-sm sm:text-base text-slate-100 font-sans leading-relaxed">
-                    {planet.description}
-                  </p>
                 </div>
               </div>
 
@@ -383,7 +437,6 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <SectionEditButton label="Edit Section" />
                         <button
                           onClick={handleDeployRover}
                           disabled={isDeployingRover}
@@ -458,7 +511,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 </span>
                 <button
                   onClick={() => {
-                    sound.playClick(600);
+                    sound.playPortClick();
                     setSubView('overview');
                   }}
                   className="ev-btn px-2.5 py-1 text-xs text-slate-300 cursor-pointer"
@@ -487,7 +540,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 </span>
                 <button
                   onClick={() => {
-                    sound.playClick(600);
+                    sound.playPortClick();
                     setSubView('overview');
                   }}
                   className="ev-btn px-2.5 py-1 text-xs text-slate-300 cursor-pointer"
@@ -502,23 +555,24 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 player={player}
                 onBuyCommodity={onBuyCommodity}
                 onSellCommodity={onSellCommodity}
+                onJettisonCargo={onJettisonCargo}
               />
             </div>
           )}
 
           {/* SUB-VIEW 4: SHIPYARD */}
           {subView === 'shipyard' && planet.facilities.shipyard && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider font-bold">
+            <div className="w-full min-w-0 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+                <span className="min-w-0 break-words text-xs font-mono text-cyan-400 uppercase tracking-wider font-bold">
                   NAVAL DRYDOCK &amp; SHIPYARD // {planet.name.toUpperCase()}
                 </span>
                 <button
                   onClick={() => {
-                    sound.playClick(600);
+                    sound.playPortClick();
                     setSubView('overview');
                   }}
-                  className="ev-btn px-2.5 py-1 text-xs text-slate-300 cursor-pointer"
+                  className="ev-btn shrink-0 px-2.5 py-1 text-xs text-slate-300 cursor-pointer"
                 >
                   ← Return to Port Overview
                 </button>
@@ -529,6 +583,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 system={system}
                 player={player}
                 onPurchaseShip={onPurchaseShip}
+                selectedShipId={activeShipId}
               />
             </div>
           )}
@@ -542,7 +597,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 </span>
                 <button
                   onClick={() => {
-                    sound.playClick(600);
+                    sound.playPortClick();
                     setSubView('overview');
                   }}
                   className="ev-btn px-2.5 py-1 text-xs text-slate-300 cursor-pointer"
@@ -557,6 +612,9 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 player={player}
                 onBuyOutfit={onBuyOutfit}
                 onSellOutfit={onSellOutfit}
+                selectedOutfitId={selectedOutfitId}
+                specificationRef={outfitterSpecificationRef}
+                specificationOffset={outfitterSpecificationOffset}
               />
             </div>
           )}
@@ -570,7 +628,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 </span>
                 <button
                   onClick={() => {
-                    sound.playClick(600);
+                    sound.playPortClick();
                     setSubView('overview');
                   }}
                   className="ev-btn px-2.5 py-1 text-xs text-slate-300 cursor-pointer"
@@ -599,7 +657,7 @@ export const PlanetaryLanding: React.FC<PlanetaryLandingProps> = ({
                 </span>
                 <button
                   onClick={() => {
-                    sound.playClick(600);
+                    sound.playPortClick();
                     setSubView('overview');
                   }}
                   className="ev-btn px-2.5 py-1 text-xs text-slate-300 cursor-pointer"

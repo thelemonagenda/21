@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { StellarObject, StarSystem, PlayerState, OutfitItem } from '../types/game';
 import { OUTFITS } from '../data/galaxyData';
 import { sound } from '../audio/soundFx';
+import { getArtworkUrl } from '../utils/artwork';
 import { Radio, Crosshair, Shield, Zap, Package, Trash2, Plus, Sparkles, Check, Wrench } from 'lucide-react';
-import { SectionEditButton } from './SectionEditButton';
 
 interface OutfitterProps {
   planet: StellarObject;
@@ -11,7 +11,111 @@ interface OutfitterProps {
   player: PlayerState;
   onBuyOutfit: (outfit: OutfitItem) => void;
   onSellOutfit: (outfitIndex: number) => void;
+  selectedOutfitId: string;
+  specificationRef: React.RefObject<HTMLDivElement | null>;
+  specificationOffset: number;
 }
+
+interface OutfitterCatalogProps {
+  system: StarSystem;
+  selectedOutfitId: string;
+  onSelectOutfit: (outfitId: string) => void;
+}
+
+export const OutfitterCatalog: React.FC<OutfitterCatalogProps> = ({
+  system,
+  selectedOutfitId,
+  onSelectOutfit,
+}) => {
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+
+  const availableOutfits = OUTFITS.filter((o) => {
+    const techMatch = o.techLevel <= system.techLevel + 1;
+    const catMatch = selectedCategory === 'all' || o.category === selectedCategory;
+    return techMatch && catMatch;
+  });
+
+  return (
+    <div className="ev-panel overflow-hidden rounded-xl shadow-xl">
+      <div className="space-y-3 border-b border-slate-700 bg-slate-900 p-3">
+        <div className="flex items-center justify-between gap-2 text-xs font-mono text-slate-300 font-bold uppercase tracking-wider">
+          <span>AVAILABLE MODULES ({availableOutfits.length})</span>
+          <span className="shrink-0">PRICE / TECH</span>
+        </div>
+        <div className="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar pb-1">
+          {['all', 'weapon', 'turret', 'shield', 'engine', 'cargo', 'special'].map((cat) => (
+            <button
+              key={cat}
+              onClick={() => {
+                sound.playPortClick();
+                setSelectedCategory(cat);
+              }}
+                className={`shrink-0 rounded-lg border px-2.5 py-2 font-mono text-[10px] font-bold uppercase leading-4 tracking-wider whitespace-nowrap cursor-pointer transition-colors ${
+                selectedCategory === cat
+                    ? 'border-amber-300 bg-amber-500/20 text-amber-200 shadow-[0_0_10px_rgba(251,191,36,0.2)]'
+                    : 'border-slate-600 bg-slate-900 text-slate-300 hover:border-amber-500/60 hover:text-amber-100'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="max-h-[640px] divide-y divide-slate-800/80 overflow-x-hidden overflow-y-auto">
+          {availableOutfits.map((outfit) => {
+            const isSelected = selectedOutfitId === outfit.id;
+
+            return (
+              <button
+                type="button"
+                key={outfit.id}
+                onClick={() => {
+                  sound.playSelect();
+                  onSelectOutfit(outfit.id);
+                }}
+                className={`box-border flex h-20 min-h-20 w-full shrink-0 min-w-0 cursor-pointer items-center justify-between gap-3 overflow-hidden p-3.5 text-left text-xs font-mono transition-colors ${
+                  isSelected
+                    ? 'bg-cyan-950/60 border-l-4 border-cyan-400 shadow-inner'
+                    : 'hover:bg-slate-900/60'
+                }`}
+                aria-pressed={isSelected}
+              >
+                <span className="flex min-w-0 items-center gap-3">
+                  {outfit.image && (
+                    <span className="w-12 h-12 rounded-lg bg-black border border-slate-700 flex items-center justify-center p-1 shrink-0">
+                      <img
+                        src={getArtworkUrl(outfit.image, 'thumbnail')}
+                        alt=""
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    </span>
+                  )}
+                  <span className="space-y-0.5 min-w-0">
+                    <span className={`font-bold text-sm block truncate ${isSelected ? 'text-cyan-300' : 'text-slate-100'}`}>
+                      {outfit.name}
+                    </span>
+                    <span className="text-xs text-slate-400 capitalize truncate block">
+                      {outfit.slotType} slot · {outfit.mass}t mass
+                    </span>
+                  </span>
+                </span>
+
+                <span className="max-w-[42%] shrink-0 text-right">
+                  <span className="block whitespace-nowrap text-sm font-black tabular-nums text-amber-400 sm:text-base">
+                    {outfit.cost.toLocaleString()} Cr
+                  </span>
+                  <span className="text-xs text-slate-400 font-semibold">
+                    Tier {outfit.techLevel} Tech
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+      </div>
+    </div>
+  );
+};
 
 export const Outfitter: React.FC<OutfitterProps> = ({
   planet,
@@ -19,17 +123,10 @@ export const Outfitter: React.FC<OutfitterProps> = ({
   player,
   onBuyOutfit,
   onSellOutfit,
+  selectedOutfitId,
+  specificationRef,
+  specificationOffset,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedOutfitId, setSelectedOutfitId] = useState<string>(OUTFITS[0].id);
-
-  // Filter outfits by system tech level
-  const availableOutfits = OUTFITS.filter((o) => {
-    const techMatch = o.techLevel <= system.techLevel + 1;
-    const catMatch = selectedCategory === 'all' || o.category === selectedCategory;
-    return techMatch && catMatch;
-  });
-
   const selectedOutfit = OUTFITS.find((o) => o.id === selectedOutfitId) || OUTFITS[0];
 
   // Hardpoint calculations
@@ -50,7 +147,7 @@ export const Outfitter: React.FC<OutfitterProps> = ({
   const canMount = hasFreeGunSlot && hasFreeTurretSlot && hasFreeMass && canAfford;
 
   return (
-    <div className="space-y-4 select-none">
+    <div className="relative space-y-4 select-none">
       {/* Header Slot Diagnostic */}
       <div className="ev-panel p-4 rounded-xl flex flex-wrap items-center justify-between gap-4 text-xs font-mono shadow-lg">
         <div>
@@ -58,133 +155,32 @@ export const Outfitter: React.FC<OutfitterProps> = ({
             <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider block font-bold">
               SHIP OUTFITTER FACILITY // TIER {system.techLevel} TECH
             </span>
-            <SectionEditButton label="Edit Facility" />
           </div>
           <span className="text-lg sm:text-xl font-display font-black text-slate-100 uppercase tracking-wide">
             {planet.name} Hardware Bay &amp; Gantries
           </span>
         </div>
 
-        {/* Diagnostic hardpoint badges */}
-        <div className="flex items-center gap-3">
-          <div className="ev-panel-inset px-3 py-2 rounded-lg text-center">
-            <span className="text-slate-400 text-xs block font-bold uppercase">GUN SLOTS</span>
-            <span className={`font-black text-sm tabular-nums ${usedGunSlots >= maxGunSlots ? 'text-amber-400' : 'text-slate-100'}`}>
-              {usedGunSlots} / {maxGunSlots}
-            </span>
-          </div>
-
-          <div className="ev-panel-inset px-3 py-2 rounded-lg text-center">
-            <span className="text-slate-400 text-xs block font-bold uppercase">TURRET SLOTS</span>
-            <span className={`font-black text-sm tabular-nums ${usedTurretSlots >= maxTurretSlots ? 'text-amber-400' : 'text-slate-100'}`}>
-              {usedTurretSlots} / {maxTurretSlots}
-            </span>
-          </div>
-
-          <div className="ev-panel-inset px-3 py-2 rounded-lg text-center">
-            <span className="text-slate-400 text-xs block font-bold uppercase">OUTFIT MASS</span>
-            <span className={`font-black text-sm tabular-nums ${usedMass >= maxMass ? 'text-rose-400' : 'text-cyan-300'}`}>
-              {usedMass} / {maxMass} t
-            </span>
-          </div>
-        </div>
       </div>
 
-      {/* Category Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-xs font-mono">
-        {['all', 'weapon', 'turret', 'shield', 'engine', 'cargo', 'special'].map((cat) => (
-          <button
-            key={cat}
-            onClick={() => {
-              sound.playClick(600);
-              setSelectedCategory(cat);
-            }}
-            className={`px-3.5 py-2 rounded-lg capitalize whitespace-nowrap cursor-pointer transition-all font-bold ${
-              selectedCategory === cat
-                ? 'ev-btn-cyan text-white shadow-md'
-                : 'ev-btn text-slate-300 hover:text-white'
-            }`}
+      <img
+        src="/assets/landing/outfitter-workshop.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-24 z-0 hidden h-[30rem] w-full object-contain opacity-90 lg:block"
+      />
+
+      {/* Hardware specification and mounted equipment */}
+      <div className="flex flex-col gap-4">
+          <div
+            ref={specificationRef}
+            style={{ marginTop: specificationOffset }}
+            className="ev-panel rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xl"
           >
-            {cat === 'all' ? 'All Hardware' : cat}
-          </button>
-        ))}
-      </div>
-
-      {/* Main Grid: Outfits for Sale & Currently Equipped */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Available Hardware (6 cols) */}
-        <div className="lg:col-span-6 ev-panel rounded-xl overflow-hidden shadow-xl">
-          <div className="p-3 bg-slate-900 border-b border-slate-700 text-xs font-mono text-slate-300 font-bold uppercase tracking-wider flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span>AVAILABLE MODULES ({availableOutfits.length})</span>
-              <SectionEditButton label="Edit Catalog" />
-            </div>
-            <span>PRICE / TECH</span>
-          </div>
-
-          <div className="divide-y divide-slate-800/80 max-h-[420px] overflow-y-auto no-scrollbar">
-            {availableOutfits.map((outfit) => {
-              const isSelected = selectedOutfitId === outfit.id;
-
-              return (
-                <div
-                  key={outfit.id}
-                  onClick={() => {
-                    sound.playSelect();
-                    setSelectedOutfitId(outfit.id);
-                  }}
-                  className={`p-3.5 cursor-pointer transition-colors text-xs font-mono flex items-center justify-between gap-3 ${
-                    isSelected
-                      ? 'bg-cyan-950/60 border-l-4 border-cyan-400 shadow-inner'
-                      : 'hover:bg-slate-900/60'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    {outfit.image && (
-                      <div className="w-12 h-12 rounded-lg bg-black border border-slate-700 flex items-center justify-center p-1 shrink-0">
-                        <img
-                          src={outfit.image}
-                          alt={outfit.name}
-                          className="max-h-full max-w-full object-contain"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    )}
-                    <div className="space-y-0.5 min-w-0">
-                      <span className={`font-bold text-sm block truncate ${isSelected ? 'text-cyan-300' : 'text-slate-100'}`}>
-                        {outfit.name}
-                      </span>
-                      <span className="text-xs text-slate-400 capitalize truncate block">
-                        {outfit.slotType} slot · {outfit.mass}t mass
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="font-black text-amber-400 tabular-nums block text-sm sm:text-base">
-                      {outfit.cost.toLocaleString()} Cr
-                    </span>
-                    <span className="text-xs text-slate-400 font-semibold">
-                      Tier {outfit.techLevel} Tech
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: Selected Detail & Currently Mounted List (6 cols) */}
-        <div className="lg:col-span-6 space-y-4">
-          {/* Selected Item Detail */}
-          <div className="ev-panel rounded-xl p-4 sm:p-5 space-y-3.5 shadow-xl">
             <div className="flex items-start justify-between border-b border-slate-700/80 pb-3">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono uppercase text-cyan-400 block font-bold tracking-wider">HARDWARE SPECIFICATION</span>
-                  <SectionEditButton label="Edit Specs" />
                 </div>
                 <h4 className="text-lg sm:text-xl font-display font-black text-slate-100 uppercase">
                   {selectedOutfit.name}
@@ -195,17 +191,13 @@ export const Outfitter: React.FC<OutfitterProps> = ({
               </span>
             </div>
 
-            {/* Original Escape Velocity Hardware Artwork */}
             {selectedOutfit.image && (
               <div className="relative rounded-xl overflow-hidden border border-slate-700 ev-panel-inset p-4 flex items-center justify-center min-h-[110px]">
                 <img
-                  src={selectedOutfit.image}
+                  src={getArtworkUrl(selectedOutfit.image, 'large')}
                   alt={selectedOutfit.name}
                   className="max-h-24 max-w-[140px] object-contain drop-shadow-[0_0_12px_rgba(34,211,238,0.35)]"
                 />
-                <div className="absolute top-2 left-2 px-2.5 py-1 rounded bg-black/85 border border-cyan-500/50 text-xs font-mono text-cyan-300 uppercase tracking-wider font-semibold">
-                  Original EV Hardware Art
-                </div>
               </div>
             )}
 
@@ -262,7 +254,6 @@ export const Outfitter: React.FC<OutfitterProps> = ({
             <div className="flex items-center justify-between text-xs font-mono text-slate-300 border-b border-slate-700/80 pb-2">
               <div className="flex items-center gap-2">
                 <span className="font-bold uppercase tracking-wider">MOUNTED HARDWARE ({player.equippedOutfits.length})</span>
-                <SectionEditButton label="Edit List" />
               </div>
               <span className="text-xs text-amber-300 font-semibold">SELL REFUND: 90%</span>
             </div>
@@ -306,9 +297,30 @@ export const Outfitter: React.FC<OutfitterProps> = ({
                 })}
               </div>
             )}
+            <div className="grid grid-cols-3 gap-2 border-t border-slate-700/80 pt-3 text-xs font-mono">
+              <div className="ev-panel-inset px-2 py-2 rounded-lg text-center">
+                <span className="text-slate-400 text-[10px] sm:text-xs block font-bold uppercase">GUN SLOTS</span>
+                <span className={`font-black text-sm tabular-nums ${usedGunSlots >= maxGunSlots ? 'text-amber-400' : 'text-slate-100'}`}>
+                  {usedGunSlots} / {maxGunSlots}
+                </span>
+              </div>
+
+              <div className="ev-panel-inset px-2 py-2 rounded-lg text-center">
+                <span className="text-slate-400 text-[10px] sm:text-xs block font-bold uppercase">TURRET SLOTS</span>
+                <span className={`font-black text-sm tabular-nums ${usedTurretSlots >= maxTurretSlots ? 'text-amber-400' : 'text-slate-100'}`}>
+                  {usedTurretSlots} / {maxTurretSlots}
+                </span>
+              </div>
+
+              <div className="ev-panel-inset px-2 py-2 rounded-lg text-center">
+                <span className="text-slate-400 text-[10px] sm:text-xs block font-bold uppercase">OUTFIT MASS</span>
+                <span className={`font-black text-sm tabular-nums ${usedMass >= maxMass ? 'text-rose-400' : 'text-cyan-300'}`}>
+                  {usedMass} / {maxMass} t
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
   );
 };

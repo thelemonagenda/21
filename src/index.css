@@ -308,20 +308,26 @@ button, input, select, textarea {
   animation: starTwinkleAlt 8s ease-in-out infinite;
 }
 
-/* User Text Editing Highlight Styles */
-[contenteditable="true"], .ev-user-editing {
-  outline: 1.5px dashed rgba(245, 158, 11, 0.45);
-  outline-offset: 3px;
-  border-radius: 3px;
-  transition: all 0.15s ease;
-  cursor: text;
+.stars-layer-dense {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 35px 55px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 105px 180px, #cffafe, rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 175px 95px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 245px 285px, #93c5fd, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 315px 145px, #fef08a, rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 385px 350px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 455px 225px, #67e8f9, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 525px 65px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 85px 335px, #a5f3fc, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 155px 245px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 225px 35px, #fef9c3, rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 295px 205px, #38bdf8, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 365px 115px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 435px 315px, #cffafe, rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 505px 165px, #ffffff, rgba(0,0,0,0));
+  background-repeat: repeat;
+  background-size: 580px 390px;
+  animation: starTwinkleAlt 10s ease-in-out infinite;
 }
-[contenteditable="true"]:hover, .ev-user-editing:hover {
-  outline: 1.5px dashed rgba(245, 158, 11, 0.9);
-  background-color: rgba(245, 158, 11, 0.05);
-}
-[contenteditable="true"]:focus, .ev-user-editing:focus {
-  outline: 2px solid #f59e0b;
-  background-color: rgba(245, 158, 11, 0.12);
-}
-

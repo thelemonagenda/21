@@ -1,15 +1,105 @@
-import React, { useState } from 'react';
-import { StellarObject, StarSystem, PlayerState, Ship } from '../types/game';
-import { SHIPS, getStellarObjectImage } from '../data/galaxyData';
+import React from 'react';
+import { Faction, StellarObject, StarSystem, PlayerState, Ship } from '../types/game';
+import { SHIPS } from '../data/galaxyData';
 import { sound } from '../audio/soundFx';
-import { Wrench, Shield, Zap, Package, Fuel, Crosshair, Compass, Check, AlertCircle, ArrowDownUp, Sparkles } from 'lucide-react';
-import { SectionEditButton } from './SectionEditButton';
+import { getArtworkUrl } from '../utils/artwork';
+import { Shield, Zap, Package, Fuel, Crosshair, Compass, Check, AlertCircle } from 'lucide-react';
+
+const factionRestrictedShips: Partial<Record<string, Faction>> = {
+  manta: 'Rebellion',
+  rebel_destroyer: 'Rebellion',
+  rebel_cruiser: 'Rebellion',
+  confed_gunboat: 'Confederation',
+  confed_patrol: 'Confederation',
+  confed_frigate: 'Confederation',
+  confed_cruiser: 'Confederation',
+} as const;
+
+export const getAvailableShips = (system: StarSystem, planet: StellarObject) => {
+  const techLevel = planet.shipyardTechLevel ?? system.techLevel;
+  const specialTechLevels = planet.shipyardSpecialTechLevels ?? [];
+
+  return [...SHIPS]
+    .filter((ship) =>
+      ship.id !== 'escape_pod'
+      && ship.id !== 'alien_fighter'
+      && ship.id !== 'alien_cruiser'
+      && (!factionRestrictedShips[ship.id] || factionRestrictedShips[ship.id] === system.faction)
+      && (ship.requiredTechLevel <= techLevel || specialTechLevels.includes(ship.requiredTechLevel))
+    )
+    .sort((a, b) => a.cost - b.cost);
+};
+
+interface ShipyardCatalogProps {
+  ships: Ship[];
+  currentShipId: string;
+  selectedShipId: string;
+  onSelectShip: (shipId: string) => void;
+}
+
+export const ShipyardCatalog: React.FC<ShipyardCatalogProps> = ({
+  ships,
+  currentShipId,
+  selectedShipId,
+  onSelectShip,
+}) => (
+  <section className="ev-panel space-y-3 rounded-xl border border-amber-700/50 bg-gradient-to-b from-amber-950/25 to-slate-950 p-3 shadow-xl sm:p-4">
+    <div className="border-b border-amber-700/50 pb-2">
+      <h3 className="font-mono text-xs font-bold uppercase tracking-wide text-slate-100">
+        Available Hulls
+      </h3>
+      <p className="mt-1 text-[10px] font-mono text-amber-400">
+        {ships.length} models · sorted by price
+      </p>
+    </div>
+    <div className="grid grid-cols-5 gap-1 sm:gap-1.5">
+      {ships.map((ship) => {
+        const isSelected = selectedShipId === ship.id;
+        const isCurrent = currentShipId === ship.id;
+
+        return (
+          <button
+            type="button"
+            key={ship.id}
+            onClick={() => {
+              sound.playSelect();
+              onSelectShip(ship.id);
+            }}
+            title={`${ship.name}${isCurrent ? ' · Current ship' : ` · ${ship.cost.toLocaleString()} Cr`}`}
+            className={`flex aspect-square min-w-0 flex-col items-center justify-center gap-1 rounded-md border-[0.5px] p-1 text-center transition-colors ${
+              isSelected
+                ? 'border-cyan-300 bg-cyan-950/60 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
+                : 'border-slate-700 bg-slate-950/80 hover:border-amber-500/70 hover:bg-slate-900'
+            }`}
+            aria-pressed={isSelected}
+          >
+            <span className={`line-clamp-2 w-full text-center font-display text-[8px] font-black uppercase leading-tight sm:text-[9px] ${isSelected ? 'text-cyan-300' : 'text-slate-100'}`}>
+              {ship.name}
+            </span>
+            <span className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden rounded border-[0.5px] border-cyan-900/60 bg-black/60 p-1">
+              {ship.image ? (
+                <img
+                  src={getArtworkUrl(ship.image, 'thumbnail')}
+                  alt={ship.name}
+                  className="max-h-full max-w-full scale-[2] object-contain drop-shadow-[0_0_12px_rgba(34,211,238,0.35)]"
+                />
+              ) : (
+                <span className="text-[10px] font-mono text-slate-500">No image</span>
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  </section>
+);
 
 interface ShipyardProps {
   planet: StellarObject;
   system: StarSystem;
   player: PlayerState;
   onPurchaseShip: (newShip: Ship, netCost: number) => void;
+  selectedShipId: string;
 }
 
 export const Shipyard: React.FC<ShipyardProps> = ({
@@ -17,17 +107,10 @@ export const Shipyard: React.FC<ShipyardProps> = ({
   system,
   player,
   onPurchaseShip,
+  selectedShipId,
 }) => {
-  // Sort ships from lowest to highest price as requested
-  const availableShips = [...SHIPS]
-    .filter((s) => s.requiredTechLevel <= system.techLevel + 2)
-    .sort((a, b) => a.cost - b.cost);
-
-  // Selected ship for detailed showcase
-  const [selectedShipId, setSelectedShipId] = useState<string>(
-    availableShips.find((s) => s.id === player.currentShip.id)?.id || availableShips[0].id
-  );
-
+  const availableShips = getAvailableShips(system, planet);
+  const shipyardTechLevel = planet.shipyardTechLevel ?? system.techLevel;
   const selectedShip = SHIPS.find((s) => s.id === selectedShipId) || availableShips[0];
 
   // Calculate trade-in value (65% of current ship base value)
@@ -41,102 +124,100 @@ export const Shipyard: React.FC<ShipyardProps> = ({
   const cargoFits = currentCargoTons <= selectedShip.cargoCapacity;
 
   return (
-    <div className="space-y-5 select-none">
-      {/* Spaceport Drydock Header Banner */}
-      <div className="relative h-28 sm:h-32 rounded-xl overflow-hidden ev-panel group shadow-lg">
-        <img
-          src={getStellarObjectImage(planet)}
-          alt={`${planet.name} Naval Gantries`}
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover md:object-contain object-center group-hover:scale-102 transition-transform duration-700"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent pointer-events-none" />
-        <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-cyan-300 font-bold block">
-                {planet.name} NAVAL FABRICATION GANTRIES · TIER {system.techLevel} TECH
-              </span>
-              <SectionEditButton label="Edit Header" />
-            </div>
-            <h2 className="text-xl sm:text-2xl font-display font-black text-slate-100 uppercase tracking-wide">
-              Interstellar Shipwrights &amp; Drydock
-            </h2>
-          </div>
-          <div className="text-right text-xs font-mono bg-black/85 px-3 py-1.5 rounded border border-slate-700 shadow-inner">
-            <span className="text-slate-400 text-xs block">TRADE-IN VALUATION</span>
-            <span className="text-emerald-400 font-bold tabular-nums text-sm">+{tradeInValue.toLocaleString()} Cr</span>
-          </div>
+    <div className="relative w-full min-w-0 space-y-4 select-none">
+      <div className="ev-panel flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan-700/50 bg-gradient-to-r from-cyan-950/70 via-slate-950 to-slate-950 p-4 shadow-lg sm:px-5">
+        <div className="min-w-0 flex-1">
+          <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-cyan-300">
+            {planet.name} Naval Fabrication · Tier {shipyardTechLevel} Tech
+          </span>
+          <h2 className="mt-1 break-words text-xl sm:text-2xl font-display font-black uppercase tracking-wide text-slate-100">
+            Interstellar Shipwrights &amp; Drydock
+          </h2>
         </div>
       </div>
 
+      <img
+        src="/assets/landing/shipyard-drydock.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-24 z-0 hidden h-[30rem] w-full object-contain opacity-90 lg:block"
+      />
+
       {/* TOP MAIN SCREEN: Showcase of the Selected Ship in Authentic Escape Velocity Style */}
-      <div className="ev-panel rounded-xl p-4 sm:p-5 md:p-6 space-y-5 shadow-2xl">
+      <div className="ev-panel min-w-0 rounded-xl p-3 sm:p-4 md:p-5 space-y-4 shadow-2xl lg:mt-[31.25rem]">
         {/* Header Readout & Purchase Price Breakdown */}
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-700/80 pb-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/60 text-xs font-mono font-bold uppercase tracking-wider">
+        <div className="space-y-3 border-b border-slate-700/80 pb-4">
+          <div className="min-w-0 space-y-2">
+            <h3 className="w-full whitespace-nowrap text-xl font-display font-black uppercase tracking-wide text-cyan-200 sm:text-2xl xl:text-3xl">
+              {selectedShip.name}
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="max-w-full break-words rounded border border-rose-500/60 bg-rose-950 px-2.5 py-1 text-xs font-mono font-bold uppercase tracking-wider text-rose-200">
                 {selectedShip.role}
               </span>
-              <span className="text-xs font-mono text-slate-300 uppercase">
-                Tier {selectedShip.requiredTechLevel} Hull Specification
-              </span>
-              <SectionEditButton label="Edit Ship Info" />
               {isCurrentShip && (
-                <span className="text-xs px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/70 font-mono font-bold">
+                <span className="max-w-full break-words rounded border border-amber-500/70 bg-amber-950 px-2.5 py-1 text-xs font-mono font-bold text-amber-200">
                   Current Active Vessel
                 </span>
               )}
             </div>
-            <h3 className="text-2xl sm:text-3xl font-display font-black text-cyan-300 uppercase tracking-wide">
-              {selectedShip.name}
-            </h3>
-            <p className="text-xs sm:text-sm font-mono text-slate-300">
+            <p className="break-words text-xs font-mono text-slate-300 sm:text-sm">
               {selectedShip.modelClass} · Designed &amp; Fabricated by <strong className="text-slate-100">{selectedShip.manufacturer}</strong>
             </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <span className="text-[10px] px-2.5 py-1 rounded bg-indigo-950 text-indigo-200 border border-indigo-500/60 font-mono font-bold uppercase">
+                {selectedShip.name}
+              </span>
+              <span className="text-[10px] px-2.5 py-1 rounded bg-cyan-950 text-cyan-200 border border-cyan-500/60 font-mono font-bold uppercase">
+                Tier {selectedShip.requiredTechLevel} Hull Specification
+              </span>
+            </div>
           </div>
 
-          {/* Pricing Box */}
-          <div className="flex items-center sm:items-end flex-wrap sm:flex-col gap-2 sm:gap-1 ev-panel-inset p-3 rounded-lg sm:text-right shrink-0">
-            <div className="flex sm:flex-col items-baseline gap-2 sm:gap-0">
-              <span className="text-xs font-mono text-slate-400 block uppercase tracking-wider">Base Purchase Cost</span>
-              <span className="text-lg sm:text-2xl font-mono font-black text-amber-400 tabular-nums">
+          <div className="flex flex-wrap justify-end gap-2">
+            <div className="w-full rounded-lg ev-panel-inset p-3 text-left sm:w-auto sm:min-w-48 sm:text-right">
+              <span className="block text-xs font-mono uppercase tracking-wider text-slate-400">Base Purchase Cost</span>
+              <span className="block text-lg font-mono font-black tabular-nums text-amber-400 sm:text-2xl">
                 {selectedShip.cost.toLocaleString()} Cr
               </span>
             </div>
-            {!isCurrentShip && (
-              <div className="text-xs sm:text-sm font-mono border-t sm:border-t-0 border-slate-800 pt-1 sm:pt-0">
-                <span className="text-slate-400">Net after trade-in: </span>
-                <span className="text-emerald-400 font-bold tabular-nums">{netCost.toLocaleString()} Cr</span>
-              </div>
-            )}
+            <div className="w-full rounded-lg border border-emerald-500/40 bg-emerald-950/40 p-3 text-left font-mono sm:w-auto sm:min-w-48 sm:text-right">
+              <span className="block text-xs uppercase tracking-wider text-slate-400">Trade-in Valuation</span>
+              <span className="block text-lg font-black tabular-nums text-emerald-300 sm:text-2xl">
+                +{tradeInValue.toLocaleString()} Cr
+              </span>
+              {!isCurrentShip && (
+                <span className="mt-1 block border-t border-emerald-900/70 pt-1 text-xs sm:text-sm">
+                  <span className="text-slate-400">Net Cost: </span>
+                  <span className="font-bold tabular-nums text-emerald-300">{netCost.toLocaleString()} Cr</span>
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
         {/* Center: Large Ship Visual & Description */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:gap-4">
           {/* Main Large Ship Visual Showcase (7 cols) */}
-          <div className="lg:col-span-7 ev-panel-inset relative rounded-xl overflow-hidden p-6 flex flex-col items-center justify-between min-h-[260px] sm:min-h-[300px]">
+          <div className="ev-panel-inset relative min-w-0 rounded-xl overflow-hidden p-4 sm:p-5 flex flex-col items-center justify-between min-h-[220px] sm:min-h-[260px] border border-cyan-700/50 bg-[radial-gradient(ellipse_at_center,rgba(8,145,178,0.24)_0%,rgba(2,6,23,0.96)_72%)]">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.18)_0%,transparent_75%)] pointer-events-none" />
             
-            <div className="w-full flex items-center justify-between z-10">
-              <div className="px-2.5 py-1 rounded bg-black/80 border border-cyan-700/60 text-xs font-mono text-cyan-400 uppercase tracking-widest flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                <span>Escape Velocity Vessel Preview</span>
+            <div className="z-10 flex w-full flex-wrap items-center justify-between gap-2">
+              <div className="max-w-full break-words rounded border border-cyan-700/60 bg-black/80 px-3 py-1.5 text-sm font-display font-black uppercase tracking-wide text-cyan-200 sm:text-base">
+                {selectedShip.name}
               </div>
 
-              <div className="px-2.5 py-1 rounded bg-black/80 border border-slate-700 text-xs font-mono text-slate-300 uppercase">
-                Role: {selectedShip.role}
+              <div className="max-w-full break-words rounded border border-rose-500/60 bg-rose-950/90 px-3 py-1.5 text-xs font-mono font-bold uppercase text-rose-200 sm:text-sm">
+                {selectedShip.role}
               </div>
             </div>
 
             {selectedShip.image ? (
-              <div className="my-6 sm:my-8 flex items-center justify-center z-10">
+              <div className="my-4 flex w-full flex-1 items-center justify-center z-10">
                 <img
-                  src={selectedShip.image}
+                  src={getArtworkUrl(selectedShip.image, 'large')}
                   alt={selectedShip.name}
-                  className="max-h-48 sm:max-h-60 max-w-[360px] sm:max-w-[460px] object-contain drop-shadow-[0_0_30px_rgba(34,211,238,0.45)] transition-transform hover:scale-105 duration-300"
+                  className="max-h-44 sm:max-h-52 w-full max-w-4xl object-contain drop-shadow-[0_0_32px_rgba(34,211,238,0.65)] transition-transform hover:scale-105 duration-300"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = 'none';
                   }}
@@ -148,21 +229,20 @@ export const Shipyard: React.FC<ShipyardProps> = ({
               </div>
             )}
 
-            <div className="w-full pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-mono text-slate-300 z-10">
-              <span>Hull Classification: <strong className="text-slate-100">{selectedShip.modelClass}</strong></span>
-              <span className="text-cyan-300 font-bold">{selectedShip.manufacturer}</span>
+            <div className="z-10 flex w-full flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs font-mono text-slate-300">
+              <span className="min-w-0 break-words">Hull Classification: <strong className="text-slate-100">{selectedShip.modelClass}</strong></span>
+              <span className="break-words text-cyan-300 font-bold">{selectedShip.manufacturer}</span>
             </div>
           </div>
 
           {/* Ship Lore & Specifications Column (5 cols) */}
-          <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
+          <div className="space-y-4">
             {/* Lore Log */}
             <div className="ev-panel-inset rounded-lg p-4 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase text-cyan-400 tracking-wider block font-bold">
                   SHIPWRIGHT TECHNICAL LOG
                 </span>
-                <SectionEditButton label="Edit Lore" />
               </div>
               <p className="text-sm sm:text-base text-slate-100 font-sans leading-relaxed">
                 {selectedShip.description}
@@ -170,7 +250,7 @@ export const Shipyard: React.FC<ShipyardProps> = ({
             </div>
 
             {/* Specifications Grid with Generous Spacing and High Contrast */}
-            <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+            <div className="grid min-w-0 grid-cols-1 gap-2 text-xs font-mono sm:grid-cols-2 xl:grid-cols-3">
               <div className="ev-panel-inset p-3 rounded-lg">
                 <div className="flex items-center justify-between text-slate-300 text-xs font-bold mb-1">
                   <span>HULL ARMOR</span>
@@ -282,7 +362,6 @@ export const Shipyard: React.FC<ShipyardProps> = ({
                         : 'ev-btn opacity-50 text-slate-400 cursor-not-allowed'
                     }`}
                   >
-                    <Wrench className="w-4 h-4" />
                     <span>
                       {!cargoFits
                         ? 'Cargo Exceeds New Hold (Sell Cargo)'
@@ -298,90 +377,6 @@ export const Shipyard: React.FC<ShipyardProps> = ({
         </div>
       </div>
 
-      {/* BOTTOM SECTION: Scrollable List of Ships Available for Sale (Sorted Lowest to Highest Price) */}
-      <div className="ev-panel rounded-xl p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-slate-300 border-b border-slate-700/80 pb-2">
-          <div className="flex items-center gap-2">
-            <ArrowDownUp className="w-4 h-4 text-amber-400" />
-            <span className="font-bold text-slate-100 uppercase tracking-wide">
-              Hulls Available for Sale ({availableShips.length} Models)
-            </span>
-            <SectionEditButton label="Edit Catalog" />
-          </div>
-          <span className="text-xs text-amber-400 font-mono font-semibold">
-            Sorted: Lowest to Highest Price
-          </span>
-        </div>
-
-        {/* Scrollable list of ship cards */}
-        <div className="flex items-stretch gap-3.5 overflow-x-auto pb-3 pt-1 no-scrollbar scroll-smooth">
-          {availableShips.map((ship) => {
-            const isSelected = selectedShipId === ship.id;
-            const isCurrent = player.currentShip.id === ship.id;
-
-            return (
-              <div
-                key={ship.id}
-                onClick={() => {
-                  sound.playSelect();
-                  setSelectedShipId(ship.id);
-                }}
-                className={`w-60 sm:w-68 shrink-0 p-3.5 rounded-xl cursor-pointer transition-all flex flex-col justify-between gap-3 select-none ${
-                  isSelected
-                    ? 'ev-panel-inset border-2 border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)] ring-1 ring-cyan-400'
-                    : 'ev-panel hover:border-slate-500'
-                }`}
-              >
-                {/* Thumbnail image and badges */}
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="text-xs font-mono px-2 py-0.5 rounded bg-black/80 text-cyan-300 border border-slate-700 font-bold">
-                      Tier {ship.requiredTechLevel}
-                    </span>
-                    {isCurrent && (
-                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600 font-bold">
-                        Active Vessel
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="w-full h-28 rounded-lg bg-black/70 border border-slate-800 flex items-center justify-center p-2.5 mb-2.5 shadow-inner">
-                    {ship.image ? (
-                      <img
-                        src={ship.image}
-                        alt={ship.name}
-                        className="max-h-full max-w-full object-contain drop-shadow-[0_0_10px_rgba(34,211,238,0.25)]"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <span className="text-xs font-mono text-slate-500">[Graphic]</span>
-                    )}
-                  </div>
-
-                  <h4 className={`font-display font-black text-base truncate ${isSelected ? 'text-cyan-300' : 'text-slate-100'}`}>
-                    {ship.name}
-                  </h4>
-                  <p className="text-xs font-mono text-slate-300 truncate">
-                    {ship.modelClass}
-                  </p>
-                </div>
-
-                {/* Bottom price tag & role */}
-                <div className="pt-2.5 border-t border-slate-800 flex items-end justify-between text-xs font-mono">
-                  <span className="text-xs text-slate-400 uppercase font-bold">{ship.role}</span>
-                  <div className="text-right">
-                    <span className="font-bold text-amber-400 tabular-nums text-sm block">
-                      {ship.cost.toLocaleString()} Cr
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 };

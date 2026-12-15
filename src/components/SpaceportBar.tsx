@@ -4,17 +4,12 @@ import { SPACEPORT_RUMORS, ESCORT_WINGMEN } from '../data/galaxyData';
 import { sound } from '../audio/soundFx';
 import { 
   Wine, 
-  Users, 
-  MessageSquareQuote, 
   ChevronRight, 
   ChevronLeft, 
   UserPlus, 
-  Sparkles, 
   Radio, 
-  ShieldCheck,
   Check
 } from 'lucide-react';
-import { SectionEditButton } from './SectionEditButton';
 
 interface SpaceportBarProps {
   planet: StellarObject;
@@ -24,6 +19,23 @@ interface SpaceportBarProps {
   onDismissEscort: (escortId: string) => void;
   onSpendCredits: (amount: number) => void;
 }
+
+const MAX_LOCATION_TIPS = Math.min(5, SPACEPORT_RUMORS.length);
+
+const getLocationTipCount = (planet: StellarObject, system: StarSystem) => {
+  const locationProfile = [
+    system.id,
+    system.faction,
+    system.security,
+    system.techLevel,
+    planet.id,
+    planet.type,
+    planet.imageType,
+    planet.habitable ? 'habitable' : 'uninhabitable',
+  ].join(':');
+  const hash = [...locationProfile].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 0);
+  return Math.min(MAX_LOCATION_TIPS, 2 + (hash % 4));
+};
 
 export const SpaceportBar: React.FC<SpaceportBarProps> = ({
   planet,
@@ -35,43 +47,48 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'rumors' | 'escorts' | 'shady'>('rumors');
   
-  // Random overheard tips count between 1 and 5
-  const [overheardTips, setOverheardTips] = useState<string[]>([]);
-  const [activeTipIndex, setActiveTipIndex] = useState(0);
+  const [rumorState, setRumorState] = useState<{ tips: string[]; activeIndex: number }>({ tips: [], activeIndex: 0 });
   const [drinksBought, setDrinksBought] = useState(0);
+  const { tips: overheardTips, activeIndex: activeTipIndex } = rumorState;
+  const locationTipCount = getLocationTipCount(planet, system);
+  const hasFreshRumors = overheardTips.length < locationTipCount;
 
-  // Initialize randomized 1-5 overheard tips on planet visit
   useEffect(() => {
-    // Generate random number of tips between 1 and 5
-    const count = Math.floor(Math.random() * 5) + 1;
-    // Shuffle rumors pool
-    const shuffled = [...SPACEPORT_RUMORS].sort(() => 0.5 - Math.random());
-    const selected = shuffled.slice(0, count);
-    setOverheardTips(selected);
-    setActiveTipIndex(0);
-  }, [planet.id]);
+    setRumorState({ tips: [], activeIndex: 0 });
+    setDrinksBought(0);
+  }, [planet.id, system.id, locationTipCount]);
 
   const handleNextTip = () => {
+    if (overheardTips.length < 2) return;
     sound.playSelect();
-    setActiveTipIndex((prev) => (prev + 1) % overheardTips.length);
+    setRumorState((current) => ({
+      ...current,
+      activeIndex: (current.activeIndex + 1) % current.tips.length,
+    }));
   };
 
   const handlePrevTip = () => {
+    if (overheardTips.length < 2) return;
     sound.playSelect();
-    setActiveTipIndex((prev) => (prev - 1 + overheardTips.length) % overheardTips.length);
+    setRumorState((current) => ({
+      ...current,
+      activeIndex: (current.activeIndex - 1 + current.tips.length) % current.tips.length,
+    }));
   };
 
   const handleBuySynthAle = () => {
-    if (player.credits >= 20) {
+    if (player.credits >= 20 && hasFreshRumors) {
       sound.playCredit();
       onSpendCredits(20);
       setDrinksBought((prev) => prev + 1);
 
-      // Generating a fresh batch of 1-5 randomized rumors
-      const newCount = Math.floor(Math.random() * 5) + 1;
-      const shuffled = [...SPACEPORT_RUMORS].sort(() => 0.5 - Math.random());
-      setOverheardTips(shuffled.slice(0, newCount));
-      setActiveTipIndex(0);
+      const unseenRumors = SPACEPORT_RUMORS.filter((rumor) => !overheardTips.includes(rumor));
+      const shuffled = [...unseenRumors].sort(() => 0.5 - Math.random());
+      const newlyHeard = shuffled.slice(0, 1);
+      setRumorState((current) => ({
+        tips: [...current.tips, ...newlyHeard],
+        activeIndex: current.tips.length,
+      }));
     } else {
       sound.playAlert();
     }
@@ -83,7 +100,7 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
       {/* ========================================================
           1. TOP LOCATION BAR: Clean, spacious panel with no redundant artwork
           ======================================================== */}
-      <div className="ev-panel rounded-xl p-4 sm:p-5 shadow-xl border border-slate-800 bg-[#070b13]/98 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+      <div className="ev-panel rounded-xl p-4 sm:p-5 shadow-xl border border-slate-800 bg-[#070b13]/98 flex flex-col gap-4">
         <div className="space-y-1.5 min-w-0">
           {/* Top metadata breadcrumb with fixed, clean text spacing */}
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-amber-400 uppercase tracking-wider font-semibold">
@@ -96,7 +113,7 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
           </div>
 
           {/* Main title */}
-          <h2 className="text-xl sm:text-2xl font-display font-black text-slate-100 uppercase tracking-wide truncate">
+          <h2 className="text-xl sm:text-2xl font-display font-black text-slate-100 uppercase tracking-wide">
             {planet.name} Spaceport Bar
           </h2>
 
@@ -108,49 +125,32 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
           </div>
         </div>
 
-        {/* Status indicator on right + Section Edit Button */}
-        <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
-          <SectionEditButton label="Edit Header" />
+        {/* Status indicator sits below the location title to keep it unobstructed. */}
+        <div className="flex items-center justify-end gap-2 self-stretch">
           <div className="flex items-center gap-2 text-xs font-mono bg-black/80 px-3.5 py-2 rounded-lg border border-slate-800 text-slate-300 shadow-sm">
             <Radio className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
-            <span className="font-bold text-amber-300">{overheardTips.length}</span>
-            <span className="text-slate-400">Patron Table{overheardTips.length > 1 ? 's' : ''} Active</span>
+            <span className="font-bold text-amber-300">{locationTipCount}</span>
+            <span className="text-slate-400">Patron Table{locationTipCount > 1 ? 's' : ''} Active</span>
           </div>
         </div>
       </div>
 
       {/* ========================================================
-          2. BAR SUB-TABS: Responsive Grid to prevent any clipping on tablet or mobile
+          2. BAR SUB-TABS
           ======================================================== */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 border-b border-slate-800 pb-3 text-xs sm:text-sm font-mono w-full">
-        <button
-          onClick={() => {
-            sound.playMenu();
-            setActiveTab('rumors');
-          }}
-          className={`px-3 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center w-full min-w-0 truncate ${
-            activeTab === 'rumors'
-              ? 'ev-btn-amber shadow-md'
-              : 'ev-btn text-slate-300 hover:text-white'
-          }`}
-        >
-          <MessageSquareQuote className="w-4 h-4 shrink-0 text-amber-400" />
-          <span className="truncate">Overheard Tips ({overheardTips.length})</span>
-        </button>
-
+      <div className="grid grid-cols-1 gap-2 border-b border-slate-800 pb-3 text-xs sm:text-sm font-mono w-full">
         <button
           onClick={() => {
             sound.playMenu();
             setActiveTab('escorts');
           }}
-          className={`px-3 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center w-full min-w-0 truncate ${
+          className={`px-3 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center w-full min-w-0 whitespace-normal leading-snug ${
             activeTab === 'escorts'
               ? 'ev-btn-amber shadow-md'
               : 'ev-btn text-slate-300 hover:text-white'
           }`}
         >
-          <Users className="w-4 h-4 shrink-0 text-cyan-400" />
-          <span className="truncate">Hire Escorts ({player.escorts.length} Active)</span>
+          <span>Hire Escorts ({player.escorts.length} Active)</span>
         </button>
 
         <button
@@ -158,14 +158,13 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
             sound.playMenu();
             setActiveTab('shady');
           }}
-          className={`px-3 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center w-full min-w-0 truncate ${
+          className={`px-3 py-2.5 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer text-center w-full min-w-0 whitespace-normal leading-snug ${
             activeTab === 'shady'
               ? 'ev-btn-amber shadow-md'
               : 'ev-btn text-slate-300 hover:text-white'
           }`}
         >
-          <Sparkles className="w-4 h-4 shrink-0 text-rose-400" />
-          <span className="truncate">Backroom Contracts</span>
+          <span>Backroom Contracts</span>
         </button>
       </div>
 
@@ -187,43 +186,59 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
                 <span className="text-xs px-2 py-0.5 rounded bg-black border border-slate-700 text-slate-300">
                   {drinksBought > 0 ? `${drinksBought} Ale Rounds Bought` : 'Sober'}
                 </span>
-                <SectionEditButton label="Edit Tips" />
               </div>
 
-              {/* Navigation controls if more than 1 tip */}
-              {overheardTips.length > 1 && (
+              {overheardTips.length > 0 ? (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handlePrevTip}
-                    className="ev-btn px-2.5 py-1 text-xs text-slate-200 hover:text-white flex items-center gap-1 cursor-pointer"
+                    disabled={overheardTips.length < 2}
+                    className="ev-btn px-2.5 py-1 text-xs text-slate-200 hover:text-white flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Previous Overheard Tip"
+                    aria-label="Previous tip"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span>Prev</span>
                   </button>
                   <span className="px-2 text-xs sm:text-sm text-amber-300 font-bold font-mono">
-                    {activeTipIndex + 1} / {overheardTips.length}
+                    Tip {activeTipIndex + 1} of {overheardTips.length}
                   </span>
                   <button
                     onClick={handleNextTip}
-                    className="ev-btn px-2.5 py-1 text-xs text-slate-200 hover:text-white flex items-center gap-1 cursor-pointer"
+                    disabled={overheardTips.length < 2}
+                    className="ev-btn px-2.5 py-1 text-xs text-slate-200 hover:text-white flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Next Overheard Tip"
+                    aria-label="Next tip"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
+              ) : (
+                <span className="text-xs font-mono text-slate-500">
+                  {overheardTips.length} of {locationTipCount} tips revealed
+                </span>
               )}
             </div>
 
             {/* WIDER BOX IN THE CENTER UNDER THE TITLE FOR TIP TEXT */}
-            <div className="w-full min-h-[140px] sm:min-h-[160px] p-6 sm:p-8 ev-panel-inset rounded-xl border border-amber-500/25 bg-black/70 shadow-inner flex flex-col items-center justify-center text-center">
-              <div className="w-full max-w-3xl space-y-3">
-                <span className="text-amber-400/60 font-serif text-3xl sm:text-4xl leading-none select-none">“</span>
-                <p className="text-base sm:text-lg lg:text-xl text-amber-100 font-sans italic leading-relaxed text-center px-2 sm:px-6">
-                  {overheardTips[activeTipIndex]}
-                </p>
-                <span className="text-amber-400/60 font-serif text-3xl sm:text-4xl leading-none select-none block -mt-2">”</span>
+            <div
+              className={`w-full min-h-[140px] sm:min-h-[160px] p-6 sm:p-8 ev-panel-inset rounded-xl border shadow-inner flex flex-col items-center justify-center text-center transition-all ${
+                overheardTips.length > 0
+                  ? 'border-amber-500/25 bg-black/70'
+                  : 'border-slate-800 bg-black/40 opacity-55'
+              }`}
+              aria-live="polite"
+              aria-label={overheardTips.length > 0 ? `Tip ${activeTipIndex + 1} of ${overheardTips.length}` : 'Tips hidden until a round is purchased'}
+            >
+              <div className="w-full max-w-3xl">
+                {overheardTips.length > 0 && (
+                  <p className="text-base sm:text-lg lg:text-xl text-amber-100 font-sans italic leading-relaxed text-center px-2 sm:px-6">
+                    <span className="text-amber-400 font-serif font-black not-italic">“</span>
+                    {overheardTips[activeTipIndex]}
+                    <span className="text-amber-400 font-serif font-black not-italic">”</span>
+                  </p>
+                )}
               </div>
 
               {/* Multiple tips quick dots indicator */}
@@ -234,7 +249,7 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
                       key={i}
                       onClick={() => {
                         sound.playSelect();
-                        setActiveTipIndex(i);
+                        setRumorState((current) => ({ ...current, activeIndex: i }));
                       }}
                       className={`h-1.5 rounded-full transition-all cursor-pointer ${
                         activeTipIndex === i 
@@ -242,6 +257,8 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
                           : 'w-2 bg-slate-700 hover:bg-slate-500'
                       }`}
                       title={`Go to Tip ${i + 1}`}
+                      aria-label={`Go to tip ${i + 1} of ${overheardTips.length}`}
+                      aria-current={activeTipIndex === i ? 'true' : undefined}
                     />
                   ))}
                 </div>
@@ -252,21 +269,24 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
             <div className="w-full pt-1 space-y-2">
               <button
                 onClick={handleBuySynthAle}
-                disabled={player.credits < 20}
-                className={`w-full py-3.5 sm:py-4 px-6 font-display font-black text-sm sm:text-base uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-lg shadow-amber-950/40 border border-amber-500/60 ${
-                  player.credits >= 20
+                disabled={player.credits < 20 || !hasFreshRumors}
+                className={`w-full py-3.5 sm:py-4 px-6 font-display font-black text-sm sm:text-base uppercase tracking-wider rounded-xl transition-all flex items-center justify-center cursor-pointer shadow-lg shadow-amber-950/40 border border-amber-500/60 ${
+                  player.credits >= 20 && hasFreshRumors
                     ? 'ev-btn-amber text-slate-950 hover:brightness-110 active:scale-[0.99]'
                     : 'ev-btn opacity-50 text-slate-400 cursor-not-allowed'
                 }`}
-                title="Order another round of synth-ale to uncover fresh rumors"
+                title={hasFreshRumors ? 'Order a round of synth-ale to uncover new rumors' : 'All spacer rumors have been uncovered'}
               >
-                <Wine className="w-5 h-5 text-slate-950 shrink-0" />
-                <span>Buy Round of Synth-Ale (20 Cr) — Overhear Fresh Spacer Rumors</span>
+                <span className="max-w-3xl whitespace-normal text-center leading-snug">
+                  {hasFreshRumors ? 'Buy Round of Synth-Ale (20 Cr) — Overhear Fresh Spacer Rumors' : 'All Spacer Rumors Uncovered'}
+                </span>
               </button>
 
               <div className="flex flex-wrap items-center justify-between text-[11px] font-mono text-slate-400 px-1 gap-2">
                 <span>Player Balance: <strong className="text-amber-300">{player.credits.toLocaleString()} Cr</strong></span>
-                <span>Synth-Ale loosens spacer tongues across all {overheardTips.length} cantina tables</span>
+                <span className="text-right">
+                  {overheardTips.length} of {locationTipCount} location tips uncovered · {drinksBought} rounds purchased
+                </span>
               </div>
             </div>
           </div>
@@ -301,9 +321,15 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
           ======================================================== */}
       {activeTab === 'escorts' && (
         <div className="space-y-4 w-full">
+          <button
+            type="button"
+            onClick={() => setActiveTab('rumors')}
+            className="ev-btn px-3 py-2 text-xs font-mono text-slate-300 hover:text-white cursor-pointer"
+          >
+            Back
+          </button>
           <div className="text-xs sm:text-sm text-slate-300 font-mono ev-panel-inset p-3.5 rounded-lg border border-slate-800 flex items-center justify-between gap-3">
             <span>Hire mercenary combat pilots to fly in formation with your ship. Escorts assist in tabletop dogfights and deter pirate ambushes.</span>
-            <SectionEditButton label="Edit Roster" />
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 w-full">
@@ -386,6 +412,13 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
           ======================================================== */}
       {activeTab === 'shady' && (
         <div className="space-y-4 w-full">
+          <button
+            type="button"
+            onClick={() => setActiveTab('rumors')}
+            className="ev-btn px-3 py-2 text-xs font-mono text-slate-300 hover:text-white cursor-pointer"
+          >
+            Back
+          </button>
           <div className="ev-panel p-5 rounded-xl space-y-3.5 shadow-xl border border-slate-800 bg-[#070b13]/98">
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5">
@@ -394,7 +427,6 @@ export const SpaceportBar: React.FC<SpaceportBarProps> = ({
                   Cloaked Figure in Corner Booth
                 </h3>
               </div>
-              <SectionEditButton label="Edit Dialogue" />
             </div>
             <p className="text-sm sm:text-base text-slate-200 font-sans leading-relaxed ev-panel-inset p-4 rounded-lg border border-slate-800/80">
               "Looking to make real credits, Captain? The Confederation tariffs in Sol bleed honest traders dry. 
